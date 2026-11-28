@@ -430,7 +430,7 @@
     let cursor='';
     for(let page=0;page<100;page++){
       const r=await mediaFetch(CDN+'_admin/media-list'+(cursor?'?cursor='+encodeURIComponent(cursor):''),{headers:{Authorization:'Bearer '+data.session.access_token,apikey:cfg.publishableKey,Accept:'application/json'}});
-      if(!r.ok)throw Error('R2一覧取得失敗 HTTP '+r.status+'（CDN Worker V2.3・ログイン状態を確認）');
+      if(!r.ok)throw Error('R2一覧取得失敗 HTTP '+r.status+'（CDN Worker V2.4・ログイン状態を確認）');
       const result=await r.json();
       if(result.version!==1||!Array.isArray(result.objects)||typeof result.truncated!=='boolean')throw Error('R2一覧の形式が不正です');
       for(const o of result.objects){
@@ -466,10 +466,12 @@
     }
     docs.forEach((d,i)=>{const label=i%2===0?'DRAFT':'PUBLISHED';visit(d.site,label+' / MAIN THEME');for(const c of d.characters)visit(c,label+' / '+c.name);for(const w of d.worlds)visit(w,label+' / '+w.title);visit(d,label)});
     const files=[],warnings=[];
+    const resourceOldEnough=created=>Number.isFinite(Date.parse(created||''))&&Date.now()-Date.parse(created)>=10*60*1000;
+    const filenameMentioned=(path,ignoreCDN=false)=>serialized.some(s=>{const lower=s.toLowerCase(),name=path.split('/').pop().toLowerCase();return (ignoreCDN?lower.split((CDN+path).toLowerCase()).join(''):lower).includes(name)});
     for(const o of await listR2Resources()){
       const path=o.path,key=resourceKey(r2ResourceBucket,path);
       if(!resourcePathOK(path))warnings.push('R2 / '+path+'：管理対象外のキー');
-      files.push({id:key,bucket:r2ResourceBucket,path,size:o.size,type:mediaTypes[path.split('.').pop().toLowerCase()]||'',created:typeof o.created==='string'?o.created:'',referenced:refs.has(key),refs:[...(refs.get(key)||[])],manageable:false});
+      files.push({id:key,bucket:r2ResourceBucket,path,size:o.size,type:mediaTypes[path.split('.').pop().toLowerCase()]||'',created:typeof o.created==='string'?o.created:'',referenced:refs.has(key)||filenameMentioned(path),refs:[...(refs.get(key)||[])],manageable:resourcePathOK(path)&&resourceOldEnough(o.created)});
     }
     for(const bucket of resourceSupabaseBuckets){
       const storage=client.storage.from(bucket);
@@ -481,9 +483,9 @@
           if(!f.id&&!f.metadata){warnings.push(bucket+' / published/'+f.name+'：サブフォルダは対象外');continue}
           const path=resourcePrefix+f.name,n=f.metadata?.size,key=resourceKey(bucket,path);
           // Conservative secondary check: a raw or URI-encoded path anywhere protects both buckets.
-          const matched=refs.has(key)||(bucket==='cast-private-media'&&serialized.some(s=>s.includes(path)||s.includes(encodeURIComponent(path))));
+          const matched=refs.has(key)||filenameMentioned(path,bucket==='cast-public-media');
           const type=f.metadata?.mimetype||(/\.mp3$/i.test(path)?'audio/mpeg':/\.webp$/i.test(path)?'image/webp':/\.png$/i.test(path)?'image/png':/\.gif$/i.test(path)?'image/gif':/\.jpe?g$/i.test(path)?'image/jpeg':'');
-          files.push({id:key,bucket,path,size:n!=null&&Number.isFinite(Number(n))&&Number(n)>=0?Number(n):null,type,created:f.created_at||'',referenced:matched,refs:[...(refs.get(key)||[])],manageable:bucket==='cast-private-media'&&resourcePathOK(path)&&Number.isFinite(Date.parse(f.created_at||''))&&Date.now()-Date.parse(f.created_at)>=10*60*1000});
+          files.push({id:key,bucket,path,size:n!=null&&Number.isFinite(Number(n))&&Number(n)>=0?Number(n):null,type,created:f.created_at||'',referenced:matched,refs:[...(refs.get(key)||[])],manageable:resourcePathOK(path)&&resourceOldEnough(f.created_at)});
         }
         if(data.length<100)break;
         if(offset>=9900)throw Error('1万件以上のためスキャンを中止しました');
@@ -518,11 +520,26 @@
     if(selected.some(f=>!f||f.referenced||!f.manageable))throw Error('参照中・対象外・消失したファイルが含まれるため削除を中止しました');
     if(new Set(selected.map(f=>f.bucket)).size!==1)throw Error('バケットごとに削除してください');
     const bucket=selected[0].bucket;
-    if(bucket!=='cast-private-media')throw Error('R2・LEGACYの削除は現在ロックされています');
-    const storage=client.storage.from(bucket);
-    // Supabase's DELETE RLS must also permit the action; it is not granted by this code.
     let failure='';
-    try{for(let i=0;i<selected.length;i+=100){const {error}=await storage.remove(selected.slice(i,i+100).map(f=>f.path));if(error){failure=error.message;break}}}catch(e){failure=e.message||String(e)}
+    try{
+      if(bucket===r2ResourceBucket){
+        const {data,error}=await client.auth.getSession();
+        if(error||!data?.session?.access_token)throw Error('管理者ログインが必要です');
+        const call=async(paths,dryRun)=>{
+          const r=await mediaFetch(CDN+'_admin/media-delete',{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token,apikey:cfg.publishableKey,'Content-Type':'application/json'},body:JSON.stringify({confirm:'DELETE_UNREFERENCED',paths,dryRun})});
+          if(!r.ok)throw Error('R2削除確認 HTTP '+r.status+' '+(await r.text()).slice(0,100));
+          const result=await r.json();
+          if(dryRun?result.checked!==paths.length||result.dryRun!==true:result.removed!==paths.length)throw Error('R2削除応答が不正です');
+        };
+        // Complete a read-only preflight for the entire selection before any actual delete.
+        for(let i=0;i<selected.length;i+=10)await call(selected.slice(i,i+10).map(f=>f.path),true);
+        for(let i=0;i<selected.length;i+=10)await call(selected.slice(i,i+10).map(f=>f.path),false);
+      }else{
+        const storage=client.storage.from(bucket);
+        // Existing private guard and legacy-specific DELETE RLS are enforced server-side.
+        for(let i=0;i<selected.length;i+=100){const {error}=await storage.remove(selected.slice(i,i+100).map(f=>f.path));if(error){failure=error.message;break}}
+      }
+    }catch(e){failure=e.message||String(e)}
     const after=await scanResources(),remaining=new Set(after.files.map(f=>f.id)),removed=unique.filter(id=>!remaining.has(id)).length;
     if(after.missing.length||after.warnings.length)throw Error('削除後の一覧に不整合があります。Storage管理画面を確認してください');
     return {report:after,removed,requested:unique.length,failure};
