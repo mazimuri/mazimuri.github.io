@@ -94,3 +94,13 @@
 @media(max-width:740px){#rm-root .rm-head{align-items:start}#rm-root .rm-head button{padding:7px;font-size:11px}#rm-root .rm-overview{padding:13px}#rm-root .rm-num{font-size:29px}#rm-root .rm-buckets{gap:6px}#rm-root .rm-bucket{padding:11px 9px;display:block}#rm-root .rm-label{font-size:11px}#rm-root .rm-bucket strong{font-size:23px}#rm-root :is(.rm-section-head,.rm-filters,.rm-selectline,.rm-grid,.rm-pagination,.rm-bar){padding-left:10px;padding-right:10px}#rm-root .rm-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#rm-root .rm-search{max-width:none;width:100%}#rm-root .list .rm-body{display:block}#rm-root .rm-bar,#rm-root .rm-meta{flex-wrap:wrap}}
 
 #rm-root .rm-dialogactions{flex-wrap:wrap}#rm-root #rm-download{margin-right:auto;border-color:#71817e;color:#eaff55}#rm-root #rm-download:disabled{opacity:.5;cursor:wait}
+
+/* Separate provider capacities and three inventory categories. */
+#rm-root .rm-capacity-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#rm-root .rm-capacity-panel{min-width:0}
+#rm-root .rm-capacity-panel+.rm-capacity-panel{border-left:1px solid var(--line);padding-left:20px}
+#rm-root .rm-buckets{grid-template-columns:repeat(3,minmax(0,1fr))}
+#rm-root .rm-bucket{grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:13px 11px}
+#rm-root .rm-bucket strong{font-size:clamp(18px,1.6vw,27px);white-space:nowrap}
+@media(max-width:900px){#rm-root .rm-bucket{display:block}}
+@media(max-width:540px){#rm-root .rm-capacity-layout,#rm-root .rm-buckets{grid-template-columns:1fr}#rm-root .rm-capacity-panel+.rm-capacity-panel{border-left:0;border-top:1px solid var(--line);padding:15px 0 0}}
