@@ -417,10 +417,33 @@
     catch(e){lastError=e.message||String(e);return false}
   }
   // Inventory is deliberately limited to the managed published/ directory in each bucket.
-  const resourceBuckets=['cast-public-media','cast-private-media'];
+  const r2ResourceBucket='cast-signal-media';
+  const resourceBuckets=[r2ResourceBucket,'cast-private-media','cast-public-media'];
+  const resourceSupabaseBuckets=['cast-private-media','cast-public-media'];
   const resourcePrefix='published/';
   const resourceKey=(bucket,path)=>bucket+'/'+path;
   const resourcePathOK=path=>/^published\/(?:audio-[0-9a-f-]{36}\.mp3|\d+-[0-9a-f-]{36}\.(?:webp|png|jpg|jpeg|gif))$/i.test(path);
+  async function listR2Resources(){
+    const {data,error}=await client.auth.getSession();
+    if(error||!data?.session?.access_token)throw Error('管理者ログインが必要です');
+    const files=[],seen=new Set(),cursors=new Set();
+    let cursor='';
+    for(let page=0;page<100;page++){
+      const r=await mediaFetch(CDN+'_admin/media-list'+(cursor?'?cursor='+encodeURIComponent(cursor):''),{headers:{Authorization:'Bearer '+data.session.access_token,apikey:cfg.publishableKey,Accept:'application/json'}});
+      if(!r.ok)throw Error('R2一覧取得失敗 HTTP '+r.status+'（CDN Worker V2.3・ログイン状態を確認）');
+      const result=await r.json();
+      if(result.version!==1||!Array.isArray(result.objects)||typeof result.truncated!=='boolean')throw Error('R2一覧の形式が不正です');
+      for(const o of result.objects){
+        if(typeof o.path!=='string'||!o.path.startsWith(resourcePrefix)||!Number.isSafeInteger(o.size)||o.size<0||seen.has(o.path))throw Error('R2一覧の不整合を検出');
+        seen.add(o.path);files.push(o);
+        if(files.length>10000)throw Error('R2一覧が1万件を超えたため中止');
+      }
+      if(!result.truncated)return files;
+      if(typeof result.cursor!=='string'||!result.cursor||cursors.has(result.cursor))throw Error('R2一覧のページ情報が不正です');
+      cursor=result.cursor;cursors.add(cursor);
+    }
+    throw Error('R2一覧が上限を超えたため中止');
+  }
   async function scanResources(){
     const latest=await Promise.all([getRow('draft'),getRow('published')]);
     if(!latest.every(validDoc))throw Error('保存済みの下書き・公開データを確認できません');
@@ -434,16 +457,21 @@
       if(typeof v==='string'){
         if(isPrivateAudio(v)){try{add('cast-private-media',privateAudioPath(v),label)}catch{}}
         if(isPrivateImage(v)){try{add('cast-private-media',privateImagePath(v),label)}catch{}}
-        if(v.includes(origin+'/storage/v1/')){
+        if(v.includes('https://')){
           for(const m of v.match(/https:\/\/[^\s<>"'\x60]+/g)||[]){
-            try{const u=new URL(m);if(u.origin!==origin)continue;for(const b of resourceBuckets){const prefix='/storage/v1/object/public/'+b+'/';if(u.pathname.startsWith(prefix))add(b,decodeURIComponent(u.pathname.slice(prefix.length)),label)}}catch{}
+            try{const u=new URL(m);if(u.origin===new URL(CDN).origin&&u.pathname.startsWith('/'+resourcePrefix))add(r2ResourceBucket,decodeURIComponent(u.pathname.slice(1)),label);if(u.origin!==origin)continue;for(const b of resourceSupabaseBuckets){const prefix='/storage/v1/object/public/'+b+'/';if(u.pathname.startsWith(prefix))add(b,decodeURIComponent(u.pathname.slice(prefix.length)),label)}}catch{}
           }
         }
       }else if(v&&typeof v==='object'){for(const x of Object.values(v))visit(x,label)}
     }
     docs.forEach((d,i)=>{const label=i%2===0?'DRAFT':'PUBLISHED';visit(d.site,label+' / MAIN THEME');for(const c of d.characters)visit(c,label+' / '+c.name);for(const w of d.worlds)visit(w,label+' / '+w.title);visit(d,label)});
     const files=[],warnings=[];
-    for(const bucket of resourceBuckets){
+    for(const o of await listR2Resources()){
+      const path=o.path,key=resourceKey(r2ResourceBucket,path);
+      if(!resourcePathOK(path))warnings.push('R2 / '+path+'：管理対象外のキー');
+      files.push({id:key,bucket:r2ResourceBucket,path,size:o.size,type:mediaTypes[path.split('.').pop().toLowerCase()]||'',created:typeof o.created==='string'?o.created:'',referenced:refs.has(key),refs:[...(refs.get(key)||[])],manageable:false});
+    }
+    for(const bucket of resourceSupabaseBuckets){
       const storage=client.storage.from(bucket);
       for(let offset=0;;offset+=100){
         const {data,error}=await storage.list('published',{limit:100,offset,sortBy:{column:'name',order:'asc'}});
@@ -453,9 +481,9 @@
           if(!f.id&&!f.metadata){warnings.push(bucket+' / published/'+f.name+'：サブフォルダは対象外');continue}
           const path=resourcePrefix+f.name,n=f.metadata?.size,key=resourceKey(bucket,path);
           // Conservative secondary check: a raw or URI-encoded path anywhere protects both buckets.
-          const matched=refs.has(key)||serialized.some(s=>s.includes(path)||s.includes(encodeURIComponent(path)));
+          const matched=refs.has(key)||(bucket==='cast-private-media'&&serialized.some(s=>s.includes(path)||s.includes(encodeURIComponent(path))));
           const type=f.metadata?.mimetype||(/\.mp3$/i.test(path)?'audio/mpeg':/\.webp$/i.test(path)?'image/webp':/\.png$/i.test(path)?'image/png':/\.gif$/i.test(path)?'image/gif':/\.jpe?g$/i.test(path)?'image/jpeg':'');
-          files.push({id:key,bucket,path,size:n!=null&&Number.isFinite(Number(n))&&Number(n)>=0?Number(n):null,type,created:f.created_at||'',referenced:matched,refs:[...(refs.get(key)||[])],manageable:resourcePathOK(path)&&Number.isFinite(Date.parse(f.created_at||''))&&Date.now()-Date.parse(f.created_at)>=10*60*1000});
+          files.push({id:key,bucket,path,size:n!=null&&Number.isFinite(Number(n))&&Number(n)>=0?Number(n):null,type,created:f.created_at||'',referenced:matched,refs:[...(refs.get(key)||[])],manageable:bucket==='cast-private-media'&&resourcePathOK(path)&&Number.isFinite(Date.parse(f.created_at||''))&&Date.now()-Date.parse(f.created_at)>=10*60*1000});
         }
         if(data.length<100)break;
         if(offset>=9900)throw Error('1万件以上のためスキャンを中止しました');
@@ -466,6 +494,7 @@
   }
   async function resourcePreview(bucket,path){
     if(!resourceBuckets.includes(bucket)||!path.startsWith(resourcePrefix)||path.includes('..'))throw Error('対象外のファイルです');
+    if(bucket===r2ResourceBucket){if(!resourcePathOK(path))throw Error('対象外のR2ファイル');return CDN+path}
     const storage=client.storage.from(bucket);
     if(bucket==='cast-public-media')return storage.getPublicUrl(path).data.publicUrl;
     const {data,error}=await storage.createSignedUrl(path,3600);
@@ -474,6 +503,7 @@
   }
   async function downloadResource(bucket,path){
     if(!resourceBuckets.includes(bucket)||typeof path!=='string'||!path.startsWith(resourcePrefix)||path.includes('..'))throw Error('対象外のファイルです');
+    if(bucket===r2ResourceBucket){if(!resourcePathOK(path))throw Error('対象外のR2ファイル');const r=await mediaFetch(CDN+path);if(!r.ok)throw Error('R2取得失敗 HTTP '+r.status);return r.blob()}
     const {data,error}=await client.storage.from(bucket).download(path);
     if(error||!(data instanceof Blob))throw Error(error?.message||'ファイルを取得できません');
     return data;
@@ -487,7 +517,9 @@
     const selected=unique.map(id=>fresh.files.find(f=>f.id===id));
     if(selected.some(f=>!f||f.referenced||!f.manageable))throw Error('参照中・対象外・消失したファイルが含まれるため削除を中止しました');
     if(new Set(selected.map(f=>f.bucket)).size!==1)throw Error('バケットごとに削除してください');
-    const bucket=selected[0].bucket,storage=client.storage.from(bucket);
+    const bucket=selected[0].bucket;
+    if(bucket!=='cast-private-media')throw Error('R2・LEGACYの削除は現在ロックされています');
+    const storage=client.storage.from(bucket);
     // Supabase's DELETE RLS must also permit the action; it is not granted by this code.
     let failure='';
     try{for(let i=0;i<selected.length;i+=100){const {error}=await storage.remove(selected.slice(i,i+100).map(f=>f.path));if(error){failure=error.message;break}}}catch(e){failure=e.message||String(e)}
