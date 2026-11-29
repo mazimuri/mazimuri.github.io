@@ -172,7 +172,7 @@ button.cs-char-sound[data-state=paused] .cs-speaker-off::after{width:38%;height:
 @media(max-width:960px){#cs-mini:has(#cs-mini-profile:not([hidden])){gap:2px;padding-inline:4px}#cs-mini:has(#cs-mini-profile:not([hidden])) canvas{display:none}#cs-mini #cs-mini-profile{width:27px}}
 @media(max-width:365px){#cs-mini:has(#cs-mini-profile:not([hidden])){gap:1px;padding-inline:3px}#cs-mini #cs-mini-profile{width:23px}#cs-mini:has(#cs-mini-profile:not([hidden])) #cs-expand{width:23px}}
 @media(hover:hover) and (pointer:fine){
- button.cs-char-sound:not(:disabled):hover .cs-speaker{background:var(--cs-char,#eaff55);border-color:var(--cs-char,#eaff55);box-shadow:0 0 0 3px #f5f4ed,0 0 0 5px #192124;filter:none;transform:scale(1.13)}
+ button.cs-char-sound:not(:disabled):hover .cs-speaker{background:var(--cs-char,#eaff55);border-color:var(--cs-char,#eaff55);box-shadow:0 0 0 3px #f5f4ed,0 0 0 5px #192124;filter:none;transform:scale(calc(var(--cs-pulse,1) * 1.06))}
  button.cs-char-sound:not(:disabled):hover .cs-speaker svg{color:var(--cs-ink,#111719)}
  button.cs-char-sound:not(:disabled):hover .cs-speaker::before{border-color:var(--cs-ink,#111719)}
 }
@@ -194,3 +194,10 @@ body.no-motion .cs-char-sound:hover .cs-speaker{transform:none!important}
 @media(max-width:800px){#hero #mobileQuoteName button.cs-char-sound{pointer-events:auto!important;touch-action:manipulation;cursor:pointer}#hero #mobileQuoteName button.cs-char-sound::before{content:"";position:absolute;inset:-5px;pointer-events:auto}}
 body.no-motion #hero .hero-copy #openDetail:is(:hover,:focus-visible) .cta-arrow{transition:none!important}
 @media(prefers-reduced-motion:reduce){#hero .hero-copy #openDetail:is(:hover,:focus-visible) .cta-arrow{transition:none!important}}
+
+/* Tactile press + release spring: outer button moves independently of audio-reactive speaker. */
+button.cs-char-sound:not(:disabled){transform-origin:center;transition:transform 75ms ease-out}
+button.cs-char-sound:not(:disabled):active{transform:scale(.80,.86)}
+button.cs-char-sound:not(:disabled):active .cs-speaker{transform:scale(var(--cs-pulse,1))}
+body.no-motion button.cs-char-sound:not(:disabled){transform:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){button.cs-char-sound:not(:disabled){transform:none!important;transition:none!important}}
