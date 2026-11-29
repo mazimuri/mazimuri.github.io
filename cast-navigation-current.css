@@ -139,3 +139,9 @@
 @media(max-width:800px) and (prefers-reduced-motion:reduce){
  body:not(.mb-motion-opt-in) :is(#directory,#worldsPanel,#worldDetailPanel,#aboutPanel).directory{transition:none!important}
 }
+
+/* All mobile overlays begin directly below the current 56px single-row header.
+   The former 106px two-row header offset left SELECT visible above panels. */
+@media(max-width:800px){
+ #dossier,#directory,#worldsPanel,#worldDetailPanel,#aboutPanel,#scrim{top:56px!important}
+}
