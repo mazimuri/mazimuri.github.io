@@ -442,12 +442,14 @@
   #directory .allcast-roster-footer .allcast-scroll-progress{transition:none!important}
 }
 
-/* OST signal / compact overlay on the portrait, never in the white nameplate. */
+/* OST signal / approved Study B — VINYL. Same footprint, no nameplate change. */
 #directory .cast-gallery-visual .cast-ost-badge,#directory .d-thumb .cast-ost-badge{
- position:absolute;z-index:5;bottom:5px;left:5px;display:inline-flex;align-items:center;gap:4px;padding:4px 6px;
- background:#10191aeb;color:#eaff55;border:1px solid #eaff55;box-shadow:2px 2px #080c0d80;
- font:900 clamp(9px,.58vw,12px)/1 var(--mono,monospace);letter-spacing:.05em;pointer-events:none;
+ position:absolute;z-index:5;bottom:5px;right:5px;left:auto;display:inline-flex;align-items:center;justify-content:center;
+ width:31px;height:31px;box-sizing:border-box;padding:0;border-radius:50%;
+ background:#151e21;color:#eaff55;border:1.5px solid #eaff55;
+ box-shadow:inset 0 0 0 3px #151e21,inset 0 0 0 4px #a5b33c,2px 2px #080c0d90;
+ pointer-events:none;
 }
-#directory .cast-ost-badge svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#directory .cast-ost-badge svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 #directory .cast-ost-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:800px){#directory .cast-gallery-visual .cast-ost-badge,#directory .d-thumb .cast-ost-badge{bottom:4px;left:4px;padding:3px 5px;font-size:9px;gap:3px}#directory .cast-ost-badge svg{width:12px;height:12px}}
+@media(max-width:800px){#directory .cast-gallery-visual .cast-ost-badge,#directory .d-thumb .cast-ost-badge{bottom:5px;right:5px}}
