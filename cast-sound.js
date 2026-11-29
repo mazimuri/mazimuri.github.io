@@ -12,13 +12,13 @@ const profileIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a4
 function initProfileLinks(){
  const button=el('button','cs-ctl cs-profile-link');button.type='button';button.id='cs-mini-profile';button.hidden=true;button.innerHTML=profileIcon;
  $('cs-expand').before(button);
- const full=el('button','cs-profile-full');full.type='button';full.id='cs-deck-profile';full.hidden=true;full.textContent='CHARACTER PROFILE ↗';$('cs-genre').after(full);
- const go=()=>{const t=tracks[current],api=window.CAST_PUBLIC;if(!t?.src||t.id==='main'||typeof api?.openCharacter!=='function')return;open(false);api.openCharacter(t.id)};
+ const full=el('button','cs-profile-full');full.type='button';full.id='cs-deck-profile';full.hidden=true;full.textContent='CHARACTER SELECT ↗';$('cs-genre').after(full);
+ const go=()=>{const t=tracks[current],api=window.CAST_PUBLIC;if(!t?.src||t.id==='main'||typeof api?.selectCharacter!=='function')return;open(false);api.selectCharacter(t.id)};
  button.onclick=full.onclick=go;
 }
 function syncProfileLinks(){
- const t=tracks[current],ready=!!t?.src&&t.id!=='main'&&typeof window.CAST_PUBLIC?.openCharacter==='function';
- for(const id of ['cs-mini-profile','cs-deck-profile']){const b=$(id);if(!b)continue;b.hidden=!ready;b.disabled=!ready;const label=t.by+'のプロフィールを開く';b.title=label;b.setAttribute('aria-label',label)}
+ const t=tracks[current],ready=!!t?.src&&t.id!=='main'&&typeof window.CAST_PUBLIC?.selectCharacter==='function';
+ for(const id of ['cs-mini-profile','cs-deck-profile']){const b=$(id);if(!b)continue;b.hidden=!ready;b.disabled=!ready;const label=t.by+'のキャラクター選択画面へ移動';b.title=label;b.setAttribute('aria-label',label)}
 }
 const channels=new Set(),freq=new Uint8Array(128);const FADE_IN=.85,FADE_OUT=.65,CROSS=1.5,END_FADE=1.15;
 function setIcon(id,k){$(id).innerHTML=svg(k)}
