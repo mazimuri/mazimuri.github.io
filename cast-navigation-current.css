@@ -81,3 +81,13 @@
  #hero #worldSelectReturn strong{font-size:10px}
  #hero #worldSelectReturn small{font-size:8px}
 }
+
+/* Contextual return stays available in PROFILE, without replacing its close action. */
+@media(max-width:800px){
+ #dossier .dossier-head:has(#worldSelectReturn:not([hidden])){gap:7px;padding-inline:10px}
+ #dossier .dossier-head #worldSelectReturn{position:relative;flex:1 1 auto;min-width:0;max-width:calc(100% - 125px);height:34px;gap:6px;padding:4px 7px;box-shadow:2px 2px #080b0c99}
+ #dossier .dossier-head #worldSelectReturn .world-return-arrow{font-size:18px}
+ #dossier .dossier-head #worldSelectReturn small{font-size:8px}
+ #dossier .dossier-head #worldSelectReturn strong{font-size:9px}
+ #dossier .dossier-head:has(#worldSelectReturn:not([hidden])) .panel-close{flex:0 0 auto;max-width:48%;margin-left:auto;padding:7px 8px;font-size:10px}
+}
