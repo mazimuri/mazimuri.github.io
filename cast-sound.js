@@ -13,7 +13,7 @@ function initProfileLinks(){
  const button=el('button','cs-ctl cs-profile-link');button.type='button';button.id='cs-mini-profile';button.hidden=true;button.innerHTML=profileIcon;
  $('cs-expand').before(button);
  const full=el('button','cs-profile-full');full.type='button';full.id='cs-deck-profile';full.hidden=true;full.textContent='CHARACTER SELECT ↗';$('cs-genre').after(full);
- const go=()=>{const t=tracks[current],api=window.CAST_PUBLIC;if(!t?.src||t.id==='main'||typeof api?.selectCharacter!=='function')return;open(false);api.selectCharacter(t.id)};
+ const go=()=>{const t=tracks[current],api=window.CAST_PUBLIC;if(!t?.src||t.id==='main'||typeof api?.selectCharacter!=='function')return;api.selectCharacter(t.id);if(deck.classList.contains('cs-open'))place()};
  button.onclick=full.onclick=go;
 }
 function syncProfileLinks(){
