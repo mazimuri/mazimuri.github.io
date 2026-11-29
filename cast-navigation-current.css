@@ -77,9 +77,13 @@
  .topbar .head-right #worldSelectReturn .world-return-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 @media(max-width:800px){
- #hero #worldSelectReturn{position:absolute;z-index:25;top:25px;left:13px;right:auto;max-width:min(58%,235px);min-height:40px;gap:7px;padding:6px 9px 6px 7px}
- #hero #worldSelectReturn strong{font-size:10px}
+ #hero #worldSelectReturn{position:absolute;z-index:25;top:17px;left:auto;right:12px;width:112px;height:25px;min-height:0;gap:4px;padding:3px 5px;box-shadow:2px 2px #080b0c99;justify-content:center}
+ #hero #worldSelectReturn .world-return-arrow{font-size:16px}
+ #hero #worldSelectReturn strong{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  #hero #worldSelectReturn small{font-size:8px}
+ #hero:has(>#worldSelectReturn:not([hidden])) .hero-copy .intro-kicker{max-width:calc(100% - 145px);min-height:13px;white-space:normal}
+ #hero:has(>#worldSelectReturn:not([hidden])) .hero-copy .title-stack{margin-top:17px!important}
+
 }
 
 /* Contextual return stays available in PROFILE, without replacing its close action. */
@@ -90,4 +94,14 @@
  #dossier .dossier-head #worldSelectReturn small{font-size:8px}
  #dossier .dossier-head #worldSelectReturn strong{font-size:9px}
  #dossier .dossier-head:has(#worldSelectReturn:not([hidden])) .panel-close{flex:0 0 auto;max-width:48%;margin-left:auto;padding:7px 8px;font-size:10px}
+}
+
+/* Mobile dossier: vertical, compositor-friendly entrance/exit; desktop unchanged. */
+@media(max-width:800px){
+ #dossier.dossier{transform:translate3d(0,100%,0);visibility:hidden;transition:transform .34s cubic-bezier(.4,0,.75,.35),visibility 0s linear .34s}
+ #dossier.dossier.open{transform:translate3d(0,0,0);visibility:visible;transition:transform .48s cubic-bezier(.16,.82,.22,1),visibility 0s}
+ body.no-motion #dossier.dossier{transition:none!important}
+}
+@media(max-width:800px) and (prefers-reduced-motion:reduce){
+ body:not(.mb-motion-opt-in) #dossier.dossier{transition:none!important}
 }
