@@ -160,3 +160,32 @@ button.cs-char-sound[data-state=paused] .cs-speaker-off::after{width:38%;height:
 #cs-deck.cs-reading #cs-note{margin-top:6px}
 @media(max-width:800px){#cs-deck #cs-lyric-scroll{max-height:clamp(190px,calc(100dvh - 520px),320px)}}
 .cs-editor-jacket{width:150px;max-width:100%;aspect-ratio:1;object-fit:cover;border:1px solid #52615f}
+
+/* SOUND / CHARACTER CONNECTION — only new controls and focused hover states. */
+#cs-mini #cs-mini-profile[hidden],#cs-deck #cs-deck-profile[hidden]{display:none!important}
+#cs-mini #cs-mini-profile{width:26px;color:var(--sound);border:1px solid color-mix(in srgb,var(--sound) 55%,#465658);background:#10191b}
+#cs-mini #cs-mini-profile svg{width:19px;height:19px}
+#cs-mini #cs-mini-profile:is(:hover,:focus-visible){color:#141a1c;background:var(--sound);border-color:var(--sound)}
+#cs-deck #cs-deck-profile{display:inline-flex;align-items:center;justify-content:center;max-width:100%;margin-top:8px;padding:6px 9px;border:1px solid var(--sound);color:var(--sound);font:900 10px/1.1 var(--mono,monospace);white-space:nowrap}
+#cs-deck #cs-deck-profile:is(:hover,:focus-visible){background:var(--sound);color:#151b1d}
+@media(min-width:961px){#cs-mini:has(#cs-mini-profile:not([hidden])){gap:5px}}
+@media(max-width:960px){#cs-mini:has(#cs-mini-profile:not([hidden])){gap:2px;padding-inline:4px}#cs-mini:has(#cs-mini-profile:not([hidden])) canvas{display:none}#cs-mini #cs-mini-profile{width:27px}}
+@media(max-width:365px){#cs-mini:has(#cs-mini-profile:not([hidden])){gap:1px;padding-inline:3px}#cs-mini #cs-mini-profile{width:23px}#cs-mini:has(#cs-mini-profile:not([hidden])) #cs-expand{width:23px}}
+@media(hover:hover) and (pointer:fine){
+ button.cs-char-sound:not(:disabled):hover .cs-speaker{background:var(--cs-char,#eaff55);border-color:var(--cs-char,#eaff55);box-shadow:0 0 0 3px #f5f4ed,0 0 0 5px #192124;filter:none;transform:scale(1.13)}
+ button.cs-char-sound:not(:disabled):hover .cs-speaker svg{color:var(--cs-ink,#111719)}
+ button.cs-char-sound:not(:disabled):hover .cs-speaker::before{border-color:var(--cs-ink,#111719)}
+}
+button.cs-char-sound:not(:disabled):focus-visible .cs-speaker{background:var(--cs-char,#eaff55);border-color:var(--cs-char,#eaff55)}
+button.cs-char-sound:not(:disabled):focus-visible .cs-speaker svg{color:var(--cs-ink,#111719)}
+button.cs-char-sound:not(:disabled):is(:hover,:focus-visible){z-index:15}
+button.cs-char-sound:not(:disabled):focus-visible::after{content:attr(data-hint);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);padding:7px 10px;background:#11191d;color:#fff;border:1px solid var(--cs-char,#eaff55);box-shadow:3px 3px #0005;font:800 11px/1.2 var(--jpn,sans-serif);white-space:nowrap;pointer-events:none}
+@media(hover:hover) and (pointer:fine){button.cs-char-sound:not(:disabled):hover::after{content:attr(data-hint);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);padding:7px 10px;background:#11191d;color:#fff;border:1px solid var(--cs-char,#eaff55);box-shadow:3px 3px #0005;font:800 11px/1.2 var(--jpn,sans-serif);white-space:nowrap;pointer-events:none}}
+@media(min-width:801px){
+ #hero .hero-copy #openDetail:is(:hover,:focus-visible){background:#151d21!important;border-color:var(--accent)!important;color:#fff!important;box-shadow:6px 6px 0 var(--accent)!important}
+ #hero .hero-copy #openDetail:is(:hover,:focus-visible) small{color:#d4ded9!important}
+ #hero .hero-copy #openDetail:is(:hover,:focus-visible) .cta-arrow{background:var(--accent)!important;color:#11191b!important;transform:none!important}
+ #hero .hero-copy #openDetail:focus-visible{outline:2px solid #fff;outline-offset:4px}
+}
+body.no-motion .cs-char-sound:hover .cs-speaker{transform:none!important}
+@media(prefers-reduced-motion:reduce){button.cs-char-sound:hover .cs-speaker{transform:none!important}}
