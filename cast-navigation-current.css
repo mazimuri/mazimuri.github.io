@@ -115,3 +115,27 @@
  body:not(.no-motion).mb-motion-opt-in #dossier.dossier:not(.open){transition-duration:.34s,0s!important;transition-delay:0s,.34s!important}
  body.no-motion #dossier.dossier.open.mb-dossier-primed{transform:translate3d(0,0,0)!important;pointer-events:auto}
 }
+
+/* Mobile navigation panels slide from the right, while PROFILE keeps its
+   proven bottom-up entrance. Desktop and page contents remain untouched. */
+@media(max-width:800px){
+ :is(#directory,#worldsPanel,#worldDetailPanel,#aboutPanel).directory{
+  transform:translate3d(100%,0,0);visibility:hidden;
+  transition:transform .34s cubic-bezier(.4,0,.75,.35),visibility 0s linear .34s;
+ }
+ :is(#directory,#worldsPanel,#worldDetailPanel,#aboutPanel).directory.open{
+  transform:translate3d(0,0,0);visibility:visible;
+  transition:transform .48s cubic-bezier(.16,.82,.22,1),visibility 0s;
+ }
+ :is(#directory,#worldsPanel,#worldDetailPanel,#aboutPanel).directory.open.mb-directory-primed{
+  transform:translate3d(100%,0,0)!important;transition:none!important;will-change:transform;pointer-events:none;
+ }
+ :is(#directory,#worldsPanel,#worldDetailPanel,#aboutPanel).directory.open:not(.mb-directory-primed){transform:translate3d(0,0,0)!important}
+ body:not(.no-motion).mb-motion-opt-in :is(#directory,#worldsPanel,#worldDetailPanel,#aboutPanel).directory.open:not(.mb-directory-primed){transition-duration:.48s,0s!important;transition-delay:0s,0s!important}
+ body:not(.no-motion).mb-motion-opt-in :is(#directory,#worldsPanel,#worldDetailPanel,#aboutPanel).directory:not(.open){transition-duration:.34s,0s!important;transition-delay:0s,.34s!important}
+ body.no-motion :is(#directory,#worldsPanel,#worldDetailPanel,#aboutPanel).directory{transition:none!important}
+ body.no-motion :is(#directory,#worldsPanel,#worldDetailPanel,#aboutPanel).directory.open.mb-directory-primed{transform:translate3d(0,0,0)!important;pointer-events:auto}
+}
+@media(max-width:800px) and (prefers-reduced-motion:reduce){
+ body:not(.mb-motion-opt-in) :is(#directory,#worldsPanel,#worldDetailPanel,#aboutPanel).directory{transition:none!important}
+}
