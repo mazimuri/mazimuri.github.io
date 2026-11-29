@@ -36,7 +36,7 @@ function cancelMobileMotion(el){
  el.classList.remove('mb-motion-fallback-art','mb-motion-fallback-slab','mb-motion-fallback-type','mb-motion-fallback-detail','mb-motion-fallback-switch-slab','mb-motion-fallback-switch-type');
 }
 function stopMobileScene(){for(const el of [...mobileMotionQueue.keys()])cancelMobileMotion(el);for(const el of stage.querySelectorAll('[class*="mb-motion-fallback-"]'))cancelMobileMotion(el)}
-function stopMobileMotion(){resetMobileArt();stopMobileScene()}
+function stopMobileMotion(){resetMobileArt();stopMobileScene();resetMobileDossierMotion()}
 function playMobileMotion(el,kind,frames,duration,delay=0){
  if(!el)return;cancelMobileMotion(el);if(!mobileMotionAllowed())return;
  const timing={duration,delay,easing:'cubic-bezier(.16,.82,.22,1)',fill:'backwards'};
@@ -479,8 +479,25 @@ function renderAbout(){
  $('mobileSocialLinks').innerHTML=links.length?links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(l.label)}を開く"><b>${esc(l.icon)}</b></a>`).join(''):'<small>LINKS / 準備中</small>';
 }
 function setNav(){syncSelectWorldReturn();$$('[data-nav]').forEach(b=>b.classList.toggle('active',state.panel==='directory'?b.dataset.nav==='index':(state.panel==='worldsPanel'||state.panel==='worldDetailPanel')?b.dataset.nav==='worlds':state.panel==='aboutPanel'?b.dataset.nav==='about':b.dataset.nav==='select'))}
-function open(which,routing=true){const slideIn=which==='dossier'&&state.panel!=='dossier'&&mobileMotionAllowed();if(which!=='dossier'){state.returnWorldId='';state.returnWorldScroll=0}close(false);state.panel=which;const el=$(which);if(slideIn)void el.offsetWidth;el.setAttribute('aria-hidden','false');el.classList.add('open');$('scrim').hidden=false;requestAnimationFrame(()=>$('scrim').classList.add('visible'));document.body.style.overflow='hidden';document.body.classList.toggle('detail-open',which==='dossier');if(which==='dossier'){renderDossier();$('dossierContent').scrollTop=0;syncWorldReturn()}if(which==='directory'){renderDirectory();requestAnimationFrame(showSelectedAllCast)}if(which==='worldsPanel')renderWorlds();if(which==='worldDetailPanel')renderWorldDetail();if(which==='aboutPanel')renderAbout();setNav();if(routing)route(which==='dossier'?'char/'+cur().id+'/'+state.tab:which==='directory'?'index':which==='aboutPanel'?'about':which==='worldDetailPanel'?'world/'+state.world:'worlds');el.querySelector('[data-close]')?.focus({preventScroll:true})}
-function close(routing=true){hideConnectionTooltip();$$('.dossier,.directory').forEach(el=>{el.classList.remove('open');el.setAttribute('aria-hidden','true')});$('scrim').classList.remove('visible');$('scrim').hidden=true;document.body.style.overflow='';document.body.classList.remove('detail-open');const before=state.panel;state.panel=null;setNav();if(before&&routing&&cur())route('char/'+cur().id)}
+let mobileDossierRun=0;
+function resetMobileDossierMotion(){
+ mobileDossierRun++;
+ $('dossier')?.classList.remove('mb-dossier-primed');
+}
+function startMobileDossierMotion(el){
+ const run=++mobileDossierRun;
+ // The panel is rendered at its start position before starting the transition.
+ void getComputedStyle(el).transform;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(run!==mobileDossierRun||state.panel!=='dossier')return;
+  el.classList.remove('mb-dossier-primed');
+  if(!mobileMotionAllowed())return;
+  // Focusing a translated panel can scroll it into view on mobile WebKit.
+  setTimeout(()=>{if(run===mobileDossierRun&&state.panel==='dossier')el.querySelector('[data-close]')?.focus({preventScroll:true})},560);
+ }));
+}
+function open(which,routing=true){const slideIn=which==='dossier'&&state.panel!=='dossier'&&mobileMotionAllowed();if(which!=='dossier'){state.returnWorldId='';state.returnWorldScroll=0}close(false);state.panel=which;const el=$(which);if(slideIn)el.classList.add('mb-dossier-primed');el.setAttribute('aria-hidden','false');el.classList.add('open');$('scrim').hidden=false;requestAnimationFrame(()=>$('scrim').classList.add('visible'));document.body.style.overflow='hidden';document.body.classList.toggle('detail-open',which==='dossier');if(which==='dossier'){renderDossier();$('dossierContent').scrollTop=0;syncWorldReturn()}if(which==='directory'){renderDirectory();requestAnimationFrame(showSelectedAllCast)}if(which==='worldsPanel')renderWorlds();if(which==='worldDetailPanel')renderWorldDetail();if(which==='aboutPanel')renderAbout();setNav();if(routing)route(which==='dossier'?'char/'+cur().id+'/'+state.tab:which==='directory'?'index':which==='aboutPanel'?'about':which==='worldDetailPanel'?'world/'+state.world:'worlds');if(slideIn)startMobileDossierMotion(el);else el.querySelector('[data-close]')?.focus({preventScroll:true})}
+function close(routing=true){resetMobileDossierMotion();hideConnectionTooltip();$$('.dossier,.directory').forEach(el=>{el.classList.remove('open');el.setAttribute('aria-hidden','true')});$('scrim').classList.remove('visible');$('scrim').hidden=true;document.body.style.overflow='';document.body.classList.remove('detail-open');const before=state.panel;state.panel=null;setNav();if(before&&routing&&cur())route('char/'+cur().id)}
 function placeSelectWorldReturn(){
  const b=$('worldSelectReturn'),mini=$('cs-mini'),hero=$('hero');if(!b||!mini||!hero)return;
  // The same contextual action survives the entire SELECT / dossier journey.
