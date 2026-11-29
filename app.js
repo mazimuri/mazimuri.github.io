@@ -481,8 +481,15 @@ function renderAbout(){
 function setNav(){syncSelectWorldReturn();$$('[data-nav]').forEach(b=>b.classList.toggle('active',state.panel==='directory'?b.dataset.nav==='index':(state.panel==='worldsPanel'||state.panel==='worldDetailPanel')?b.dataset.nav==='worlds':state.panel==='aboutPanel'?b.dataset.nav==='about':b.dataset.nav==='select'))}
 function open(which,routing=true){if(which!=='dossier'){state.returnWorldId='';state.returnWorldScroll=0}close(false);state.panel=which;const el=$(which);el.setAttribute('aria-hidden','false');el.classList.add('open');$('scrim').hidden=false;requestAnimationFrame(()=>$('scrim').classList.add('visible'));document.body.style.overflow='hidden';document.body.classList.toggle('detail-open',which==='dossier');if(which==='dossier'){renderDossier();$('dossierContent').scrollTop=0;syncWorldReturn()}if(which==='directory'){renderDirectory();requestAnimationFrame(showSelectedAllCast)}if(which==='worldsPanel')renderWorlds();if(which==='worldDetailPanel')renderWorldDetail();if(which==='aboutPanel')renderAbout();setNav();if(routing)route(which==='dossier'?'char/'+cur().id+'/'+state.tab:which==='directory'?'index':which==='aboutPanel'?'about':which==='worldDetailPanel'?'world/'+state.world:'worlds');el.querySelector('[data-close]')?.focus({preventScroll:true})}
 function close(routing=true){hideConnectionTooltip();$$('.dossier,.directory').forEach(el=>{el.classList.remove('open');el.setAttribute('aria-hidden','true')});$('scrim').classList.remove('visible');$('scrim').hidden=true;document.body.style.overflow='';document.body.classList.remove('detail-open');const before=state.panel;state.panel=null;setNav();if(before&&routing&&cur())route('char/'+cur().id)}
+function placeSelectWorldReturn(){
+ const b=$('worldSelectReturn'),mini=$('cs-mini'),hero=$('hero');if(!b||!mini||!hero)return;
+ // Wide layouts use normal header flow. Keep the established mobile placement.
+ if(matchMedia('(min-width:801px)').matches){if(b.parentElement!==mini.parentElement)mini.before(b)}
+ else if(b.parentElement!==hero)hero.insertBefore(b,hero.querySelector('.mobile-brand-layer'));
+}
 function syncSelectWorldReturn(){
  const b=$('worldSelectReturn');if(!b)return;
+ placeSelectWorldReturn();
  const w=worldById(state.returnWorldId);
  b.hidden=!w||!!state.panel||!cur();
  if(w){b.querySelector('strong').textContent=w.title;b.setAttribute('aria-label',w.title+'の世界観詳細に戻る');b.title=w.title+'へ戻る'}
@@ -602,6 +609,7 @@ window.addEventListener('resize',()=>{followSelected(false);updatePickerEdges();
 $('pickerEdgePrev').onclick=()=>shift(-1);$('pickerEdgeNext').onclick=()=>shift(1);
 $('openDetail').onclick=()=>{state.tab='profile';open('dossier')};
 $('worldSelectReturn').onclick=()=>returnToOriginWorld();
+matchMedia('(min-width:801px)').addEventListener('change',placeSelectWorldReturn);
 $('openIndex').onclick=()=>{state.world='';state.filter='all';$('search').value='';open('directory')};
 $$('[data-nav]').forEach(b=>b.onclick=()=>{if(b.dataset.nav==='select')close();else if(b.dataset.nav==='index'){state.world='';state.filter='all';$('search').value='';open('directory')}else if(b.dataset.nav==='worlds')open('worldsPanel');else open('aboutPanel')});
 $('brandHome').onclick=e=>{e.preventDefault();if(state.people.length)choose(state.people[0].id)};
