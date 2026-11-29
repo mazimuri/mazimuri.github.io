@@ -240,11 +240,11 @@ function updatePickerEdges(){
  $('pickerEdgePrev').hidden=!canCycle;
  $('pickerEdgeNext').hidden=!canCycle;
 }
-function route(path){const h='#'+path;if(location.hash!==h)history.pushState(null,'',h);window.CAST_ANALYTICS?.page()}
+function route(path){const h='#'+path;const context=path.startsWith('char/')&&worldById(state.returnWorldId)?{castWorldReturn:{id:state.returnWorldId,scroll:state.returnWorldScroll,characterId:cur()?.id}}:null;if(location.hash!==h)history.pushState(context,'',h);else history.replaceState(context,'',h);window.CAST_ANALYTICS?.page()}
 function choose(id,{routing=true,detail=false,fromWorldId=''}={}){const i=state.people.findIndex(p=>p.id===id);if(i<0)return;
  if(routing)window.CAST_ANALYTICS?.emit('select',id);
  // A return-to-WORLD control belongs to journeys that actually began in a WORLD.
- state.returnWorldId=fromWorldId&&worldById(fromWorldId)?fromWorldId:'';
+ state.returnWorldId=fromWorldId&&worldById(fromWorldId)?fromWorldId:'';if(!state.returnWorldId)state.returnWorldScroll=0;
  state.index=i;close(false);load();if(detail){state.tab='profile';open('dossier',false)}if(routing)route('char/'+id+(detail?'/profile':''));
 }
 function shift(n){if(state.people.length)choose(state.people[(state.index+n+state.people.length)%state.people.length].id)}
@@ -342,7 +342,7 @@ function updateAllCastRosterFooter(){
 function directorySoundBadge(c){
  const src=c.soundtrack?.src;
  const ready=typeof src==='string'&&(/^(https:\/\/[^\s]+|assets\/[A-Za-z0-9_./-]+\.(?:mp3|m4a|ogg|wav))$/i.test(src)||(state.mode==='draft'&&/^data:audio\/mpeg;base64,[A-Za-z0-9+/=]+$/.test(src)));
- return ready?'<span class="cast-ost-badge" title="キャラクターテーマ曲あり"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.3"/><ellipse cx="17" cy="16" rx="3" ry="2.3"/></svg><span>OST</span><span class="cast-ost-sr"> / テーマ曲あり</span></span>':'';
+ return ready?'<span class="cast-ost-badge" title="キャラクターテーマ曲あり"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.3"/><ellipse cx="17" cy="16" rx="3" ry="2.3"/></svg><span class="cast-ost-sr">テーマ曲あり</span></span>':'';
 }
 function renderDirectory({resetScroll=false}={}){
  const query=searchNormalize($('search').value),terms=query.split(' ').filter(Boolean);
@@ -403,7 +403,7 @@ function storyParticipants(t, group){
 function storyCastMarkup(t,group){
  const participants=storyParticipants(t,group);
  if(!participants.length)return '<span class="world-story-cast-unlinked mono">CAST / 登場キャラ未登録</span>';
- return `<span class="world-story-cast-caption mono">登場キャラ <b>/ ${String(participants.length).padStart(2,'0')}</b><small>APPEARING CAST</small></span><span class="world-story-cast-faces">${participants.map(c=>`<button class="world-story-avatar" type="button" data-world-character="${esc(c.id)}" aria-label="${esc(c.name)}のプロフィールを見る" title="${esc(c.name)}" style="--avatar-accent:${esc(c.colors?.accent||'#eaff58')}"><span class="world-story-avatar-portrait"><img src="${esc(icon(c))}" style="${cropStyle(c,'all')}" alt="" loading="lazy" data-crop-render></span><span class="world-story-avatar-name">${esc(c.name)}</span></button>`).join('')}</span>`;
+ return `<span class="world-story-cast-caption mono">登場キャラ <b>/ ${String(participants.length).padStart(2,'0')}</b><small>APPEARING CAST</small></span><span class="world-story-cast-faces">${participants.map(c=>`<button class="world-story-avatar" type="button" data-world-character="${esc(c.id)}" aria-label="${esc(c.name)}のSELECT画面へ移動" title="${esc(c.name)}" style="--avatar-accent:${esc(c.colors?.accent||'#eaff58')}"><span class="world-story-avatar-portrait"><img src="${esc(icon(c))}" style="${cropStyle(c,'all')}" alt="" loading="lazy" data-crop-render></span><span class="world-story-avatar-name">${esc(c.name)}</span></button>`).join('')}</span>`;
 }
 function renderWorldDetail(){
  const w=worldById(state.world);
@@ -457,7 +457,7 @@ function renderWorldDetail(){
       <div><span class="mono">02 / CHARACTER NETWORK</span><h3>CONNECTED <i>CAST.</i></h3></div>
       <p>${String(group.length).padStart(2,'0')} REGISTERED CAST<br>DISCOVER CHARACTER PROFILES</p>
     </div>
-    <div class="world-cast-grid">${group.length?group.map(c=>`<button type="button" class="world-cast-card" data-world-character="${esc(c.id)}" style="--cast-accent:${esc(c.colors.accent)}"><span class="world-cast-visual"><img data-crop-render src="${esc(icon(c))}" alt="" style="${cropStyle(c,'all')}"></span><span class="world-cast-info"><small class="mono">FILE #${esc(c.no)} ${c.playable?' / zeta':''}</small><strong>${esc(c.name)}</strong><em>VIEW PROFILE ↗</em></span></button>`).join(''):'<p class="world-detail-empty">キャラクターはまだ登録されていません。</p>'}</div>
+    <div class="world-cast-grid">${group.length?group.map(c=>`<button type="button" class="world-cast-card" data-world-character="${esc(c.id)}" style="--cast-accent:${esc(c.colors.accent)}"><span class="world-cast-visual"><img data-crop-render src="${esc(icon(c))}" alt="" style="${cropStyle(c,'all')}"></span><span class="world-cast-info"><small class="mono">FILE #${esc(c.no)} ${c.playable?' / zeta':''}</small><strong>${esc(c.name)}</strong><em>SELECT CHARACTER ↗</em></span></button>`).join(''):'<p class="world-detail-empty">キャラクターはまだ登録されていません。</p>'}</div>
     <div class="world-detail-foot mono">© CAST / SIGNAL — WORLD DATA / CONNECTED STORY NETWORK</div>
    </div>
   </div>`;
@@ -478,9 +478,15 @@ function renderAbout(){
  $('footerSocial').innerHTML=links.map(l=>`<a href="${esc(l.url)}" rel="noopener noreferrer" target="_blank" aria-label="${esc(l.label)}を開く">${esc(l.icon)} ↗</a>`).join('');
  $('mobileSocialLinks').innerHTML=links.length?links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(l.label)}を開く"><b>${esc(l.icon)}</b></a>`).join(''):'<small>LINKS / 準備中</small>';
 }
-function setNav(){$$('[data-nav]').forEach(b=>b.classList.toggle('active',state.panel==='directory'?b.dataset.nav==='index':(state.panel==='worldsPanel'||state.panel==='worldDetailPanel')?b.dataset.nav==='worlds':state.panel==='aboutPanel'?b.dataset.nav==='about':b.dataset.nav==='select'))}
-function open(which,routing=true){close(false);state.panel=which;const el=$(which);el.setAttribute('aria-hidden','false');el.classList.add('open');$('scrim').hidden=false;requestAnimationFrame(()=>$('scrim').classList.add('visible'));document.body.style.overflow='hidden';document.body.classList.toggle('detail-open',which==='dossier');if(which==='dossier'){renderDossier();$('dossierContent').scrollTop=0;syncWorldReturn()}if(which==='directory'){renderDirectory();requestAnimationFrame(showSelectedAllCast)}if(which==='worldsPanel')renderWorlds();if(which==='worldDetailPanel')renderWorldDetail();if(which==='aboutPanel')renderAbout();setNav();if(routing)route(which==='dossier'?'char/'+cur().id+'/'+state.tab:which==='directory'?'index':which==='aboutPanel'?'about':which==='worldDetailPanel'?'world/'+state.world:'worlds');el.querySelector('[data-close]')?.focus({preventScroll:true})}
+function setNav(){syncSelectWorldReturn();$$('[data-nav]').forEach(b=>b.classList.toggle('active',state.panel==='directory'?b.dataset.nav==='index':(state.panel==='worldsPanel'||state.panel==='worldDetailPanel')?b.dataset.nav==='worlds':state.panel==='aboutPanel'?b.dataset.nav==='about':b.dataset.nav==='select'))}
+function open(which,routing=true){if(which!=='dossier'){state.returnWorldId='';state.returnWorldScroll=0}close(false);state.panel=which;const el=$(which);el.setAttribute('aria-hidden','false');el.classList.add('open');$('scrim').hidden=false;requestAnimationFrame(()=>$('scrim').classList.add('visible'));document.body.style.overflow='hidden';document.body.classList.toggle('detail-open',which==='dossier');if(which==='dossier'){renderDossier();$('dossierContent').scrollTop=0;syncWorldReturn()}if(which==='directory'){renderDirectory();requestAnimationFrame(showSelectedAllCast)}if(which==='worldsPanel')renderWorlds();if(which==='worldDetailPanel')renderWorldDetail();if(which==='aboutPanel')renderAbout();setNav();if(routing)route(which==='dossier'?'char/'+cur().id+'/'+state.tab:which==='directory'?'index':which==='aboutPanel'?'about':which==='worldDetailPanel'?'world/'+state.world:'worlds');el.querySelector('[data-close]')?.focus({preventScroll:true})}
 function close(routing=true){hideConnectionTooltip();$$('.dossier,.directory').forEach(el=>{el.classList.remove('open');el.setAttribute('aria-hidden','true')});$('scrim').classList.remove('visible');$('scrim').hidden=true;document.body.style.overflow='';document.body.classList.remove('detail-open');const before=state.panel;state.panel=null;setNav();if(before&&routing&&cur())route('char/'+cur().id)}
+function syncSelectWorldReturn(){
+ const b=$('worldSelectReturn');if(!b)return;
+ const w=worldById(state.returnWorldId);
+ b.hidden=!w||!!state.panel||!cur();
+ if(w){b.querySelector('strong').textContent=w.title;b.setAttribute('aria-label',w.title+'の世界観詳細に戻る');b.title=w.title+'へ戻る'}
+}
 function syncWorldReturn(){
  // One obvious BACK action: never offer conflicting destinations in the header.
  const button=$('dossier')?.querySelector('.dossier-head [data-close]');if(!button)return;
@@ -493,7 +499,7 @@ function returnToOriginWorld(){
  const id=state.returnWorldId;
  if(!worldById(id))return false;
  const scroll=state.returnWorldScroll;
- state.returnWorldId='';
+ state.returnWorldId='';state.returnWorldScroll=0;
  openWorld(id);
  requestAnimationFrame(()=>$('worldDetailContent').scrollTop=scroll);
  return true;
@@ -501,8 +507,8 @@ function returnToOriginWorld(){
 function openWorld(id){if(!worldById(id))return;state.world=id;state.filter='all';$('search').value='';open('worldDetailPanel')}
 function tab(k){hideConnectionTooltip();state.tab=k;renderDossier();$('dossierContent').scrollTop=0;route('char/'+cur().id+'/'+k)}
 function onRoute(alreadyLoaded=false){if(document.body.classList.contains('admin-open'))return;const path=decodeURIComponent(location.hash.replace(/^#/,'')),parts=path.split('/');if(parts[0]==='char'){
- const i=state.people.findIndex(c=>c.id===parts[1]);if(i>=0){if(alreadyLoaded!==true||state.index!==i){const changed=state.index!==i;state.index=i;if(!mobileFrame()||changed)load({animate:mobileFrame()&&changed})}if(['profile','story','gallery','links'].includes(parts[2])){state.tab=parts[2];open('dossier',false)}else close(false);return}
- }if(parts[0]==='world'&&worldById(parts[1])){state.world=parts[1];open('worldDetailPanel',false);return}if(path==='index'){state.world='';state.filter='all';open('directory',false);return}if(path==='worlds'){open('worldsPanel',false);return}if(path==='about'){open('aboutPanel',false);return}close(false)}
+ const i=state.people.findIndex(c=>c.id===parts[1]);if(i>=0){const origin=history.state?.castWorldReturn;state.returnWorldId=origin?.characterId===parts[1]&&worldById(origin.id)?origin.id:'';state.returnWorldScroll=state.returnWorldId?Math.max(0,Number(origin.scroll)||0):0;if(alreadyLoaded!==true||state.index!==i){const changed=state.index!==i;state.index=i;if(!mobileFrame()||changed)load({animate:mobileFrame()&&changed})}if(['profile','story','gallery','links'].includes(parts[2])){state.tab=parts[2];open('dossier',false)}else close(false);return}
+ }state.returnWorldId='';state.returnWorldScroll=0;if(parts[0]==='world'&&worldById(parts[1])){state.world=parts[1];open('worldDetailPanel',false);return}if(path==='index'){state.world='';state.filter='all';open('directory',false);return}if(path==='worlds'){open('worldsPanel',false);return}if(path==='about'){open('aboutPanel',false);return}close(false)}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(state.timer);state.timer=setTimeout(()=>el.classList.remove('show'),3600)}
 function refresh(mode='published',previewDoc=null){const id=cur()?.id;state.mode=mode;hydrate(mode==='draft'?(previewDoc||api.getDraft()):api.getPublished(),mode);state.index=Math.max(0,state.people.findIndex(c=>c.id===id));const routeId=location.hash.slice(1).split('/');if(routeId[0]==='char'){try{const i=state.people.findIndex(c=>c.id===decodeURIComponent(routeId[1]||''));if(i>=0)state.index=i}catch{}}if(!state.people.length)state.index=0;close(false);load({animate:false});renderAbout();onRoute(true);$('draftIndicator').hidden=mode!=='draft';window.dispatchEvent(new Event('cast-sound-refresh'));}
 window.CAST_PUBLIC={refresh,openCharacter:id=>choose(id,{detail:true}),selectCharacter:id=>choose(id),toast,getSoundContext:()=>({doc:state.doc,mode:state.mode,id:cur()?.id})};
@@ -595,6 +601,7 @@ for(const id of ['heroBio','mobileIntroText']){
 window.addEventListener('resize',()=>{followSelected(false);updatePickerEdges();updateIntroScrollIndicator()});
 $('pickerEdgePrev').onclick=()=>shift(-1);$('pickerEdgeNext').onclick=()=>shift(1);
 $('openDetail').onclick=()=>{state.tab='profile';open('dossier')};
+$('worldSelectReturn').onclick=()=>returnToOriginWorld();
 $('openIndex').onclick=()=>{state.world='';state.filter='all';$('search').value='';open('directory')};
 $$('[data-nav]').forEach(b=>b.onclick=()=>{if(b.dataset.nav==='select')close();else if(b.dataset.nav==='index'){state.world='';state.filter='all';$('search').value='';open('directory')}else if(b.dataset.nav==='worlds')open('worldsPanel');else open('aboutPanel')});
 $('brandHome').onclick=e=>{e.preventDefault();if(state.people.length)choose(state.people[0].id)};
@@ -612,7 +619,7 @@ $('worldDetailContent').addEventListener('click',e=>{
  const jump=e.target.closest('[data-world-story-jump]');
  if(jump){$('wd4Stories')?.scrollIntoView({behavior:state.animations?'smooth':'auto',block:'start'});return}
  const b=e.target.closest('[data-world-character]');
- if(b){state.returnWorldScroll=$('worldDetailContent').scrollTop;choose(b.dataset.worldCharacter,{detail:true,fromWorldId:state.world})}
+ if(b){state.returnWorldScroll=$('worldDetailContent').scrollTop;choose(b.dataset.worldCharacter,{fromWorldId:state.world})}
 });
 $('dossierContent').addEventListener('click',e=>{const mode=e.target.closest('[data-gallery-mode]'),pick=e.target.closest('[data-gallery-select]');if(mode){galleryState.view=mode.dataset.galleryMode;renderDossier()}else if(pick){galleryState.focus=Number(pick.dataset.gallerySelect);renderDossier()}});
 $('motionToggle').onclick=()=>{state.animations=!state.animations;if(mobileFrame()){mobileMotionExplicit=true;try{localStorage.setItem(MOBILE_MOTION_KEY,state.animations?'on':'off')}catch{}}document.body.classList.toggle('no-motion',!state.animations);document.body.classList.toggle('mb-motion-opt-in',mobileMotionExplicit&&state.animations);$('motionToggle').innerHTML=`MOTION <b>${state.animations?'ON':'OFF'}</b>`;
