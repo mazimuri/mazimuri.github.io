@@ -483,24 +483,25 @@ function open(which,routing=true){if(which!=='dossier'){state.returnWorldId='';s
 function close(routing=true){hideConnectionTooltip();$$('.dossier,.directory').forEach(el=>{el.classList.remove('open');el.setAttribute('aria-hidden','true')});$('scrim').classList.remove('visible');$('scrim').hidden=true;document.body.style.overflow='';document.body.classList.remove('detail-open');const before=state.panel;state.panel=null;setNav();if(before&&routing&&cur())route('char/'+cur().id)}
 function placeSelectWorldReturn(){
  const b=$('worldSelectReturn'),mini=$('cs-mini'),hero=$('hero');if(!b||!mini||!hero)return;
- // Wide layouts use normal header flow. Keep the established mobile placement.
+ // The same contextual action survives the entire SELECT / dossier journey.
  if(matchMedia('(min-width:801px)').matches){if(b.parentElement!==mini.parentElement)mini.before(b)}
- else if(b.parentElement!==hero)hero.insertBefore(b,hero.querySelector('.mobile-brand-layer'));
+ else if(state.panel==='dossier'){
+  const head=$('dossier')?.querySelector('.dossier-head'),closeButton=head?.querySelector('[data-close]');
+  if(head&&closeButton&&b.parentElement!==head)closeButton.before(b);
+ }else if(b.parentElement!==hero)hero.insertBefore(b,hero.querySelector('.mobile-brand-layer'));
 }
 function syncSelectWorldReturn(){
  const b=$('worldSelectReturn');if(!b)return;
  placeSelectWorldReturn();
  const w=worldById(state.returnWorldId);
- b.hidden=!w||!!state.panel||!cur();
+ b.hidden=!w||!!(state.panel&&state.panel!=='dossier')||!cur();
  if(w){b.querySelector('strong').textContent=w.title;b.setAttribute('aria-label',w.title+'の世界観詳細に戻る');b.title=w.title+'へ戻る'}
 }
 function syncWorldReturn(){
- // One obvious BACK action: never offer conflicting destinations in the header.
  const button=$('dossier')?.querySelector('.dossier-head [data-close]');if(!button)return;
- const w=worldById(state.returnWorldId);
- button.textContent=w?'↶ '+w.title+'へ戻る':'BACK TO SELECT ×';
- button.setAttribute('aria-label',w?w.title+'の世界観詳細に戻る':'キャラ選択に戻る');
- button.classList.toggle('context-world-return',!!w);
+ button.textContent='BACK TO SELECT ×';
+ button.setAttribute('aria-label','キャラ選択に戻る');
+ button.classList.remove('context-world-return');
 }
 function returnToOriginWorld(){
  const id=state.returnWorldId;
@@ -613,7 +614,7 @@ matchMedia('(min-width:801px)').addEventListener('change',placeSelectWorldReturn
 $('openIndex').onclick=()=>{state.world='';state.filter='all';$('search').value='';open('directory')};
 $$('[data-nav]').forEach(b=>b.onclick=()=>{if(b.dataset.nav==='select')close();else if(b.dataset.nav==='index'){state.world='';state.filter='all';$('search').value='';open('directory')}else if(b.dataset.nav==='worlds')open('worldsPanel');else open('aboutPanel')});
 $('brandHome').onclick=e=>{e.preventDefault();if(state.people.length)choose(state.people[0].id)};
-$$('[data-close]').forEach(b=>b.onclick=()=>{if(b.closest('#dossier')&&state.panel==='dossier'&&returnToOriginWorld())return;close()});$('scrim').onclick=()=>close();
+$$('[data-close]').forEach(b=>b.onclick=()=>close());$('scrim').onclick=()=>close();
 $$('.dossier-tabs [data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('search').addEventListener('input',()=>renderDirectory({resetScroll:true}));
 $$('[data-filter]').forEach(b=>b.onclick=()=>{state.filter=b.dataset.filter;state.world='';renderDirectory()});
 $('directoryItems').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)choose(b.dataset.pick)});
@@ -692,7 +693,7 @@ stage.addEventListener('touchend',e=>{
 stage.addEventListener('touchcancel',()=>{mobileSwipe=null},{passive:true});
 document.addEventListener('keydown',e=>{
  if(document.body.classList.contains('admin-open'))return;
- if(e.key==='Escape'&&state.panel){if(state.panel!=='dossier'||!returnToOriginWorld())close();return}
+ if(e.key==='Escape'&&state.panel){close();return}
  if(!['ArrowUp','ArrowDown'].includes(e.key)||state.panel||!$('galleryLightbox').hidden)return;
  const active=document.activeElement;
  if(active?.isContentEditable||active?.closest('input,textarea,select,[role="textbox"],[contenteditable="true"]'))return;
