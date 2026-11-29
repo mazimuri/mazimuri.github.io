@@ -184,8 +184,13 @@ button.cs-char-sound:not(:disabled):focus-visible::after{content:attr(data-hint)
 @media(min-width:801px){
  #hero .hero-copy #openDetail:is(:hover,:focus-visible){background:#151d21!important;border-color:var(--accent)!important;color:#fff!important;box-shadow:6px 6px 0 var(--accent)!important}
  #hero .hero-copy #openDetail:is(:hover,:focus-visible) small{color:#d4ded9!important}
- #hero .hero-copy #openDetail:is(:hover,:focus-visible) .cta-arrow{background:var(--accent)!important;color:#11191b!important;transform:none!important}
+ #hero .hero-copy #openDetail:is(:hover,:focus-visible) .cta-arrow{background:var(--accent)!important;color:#11191b!important;transform:rotate(45deg)!important}
  #hero .hero-copy #openDetail:focus-visible{outline:2px solid #fff;outline-offset:4px}
 }
 body.no-motion .cs-char-sound:hover .cs-speaker{transform:none!important}
 @media(prefers-reduced-motion:reduce){button.cs-char-sound:hover .cs-speaker{transform:none!important}}
+
+/* Mobile quote intentionally passes swipes through; only the actual sound control accepts taps. */
+@media(max-width:800px){#hero #mobileQuoteName button.cs-char-sound{pointer-events:auto!important;touch-action:manipulation;cursor:pointer}#hero #mobileQuoteName button.cs-char-sound::before{content:"";position:absolute;inset:-5px;pointer-events:auto}}
+body.no-motion #hero .hero-copy #openDetail:is(:hover,:focus-visible) .cta-arrow{transition:none!important}
+@media(prefers-reduced-motion:reduce){#hero .hero-copy #openDetail:is(:hover,:focus-visible) .cta-arrow{transition:none!important}}
