@@ -234,3 +234,12 @@ body.no-motion button.cs-char-sound:not(:disabled){transform:none!important;tran
 #cs-deck .cs-unsynced-translation{margin:20px 0;border-top:1px solid #43514f;padding-top:12px}
 #cs-deck.cs-reading .cs-lyric-original{font-size:18px;font-weight:750}
 @media(max-width:800px){#cs-deck.cs-reading{height:calc(100dvh - 56px);max-height:calc(100dvh - 56px);padding:0}#cs-deck.cs-reading #cs-lyric-scroll{padding-inline:21px}#cs-deck .cs-lyrics-head{gap:6px;padding:12px 10px}#cs-deck .cs-lyrics-head .cs-lang button{padding:7px 4px}#cs-deck .cs-lyrics-heading strong{font-size:11px}}
+
+/* 2K lyric typography: preserve the approved FHD/mobile layout and panel width. */
+@media(min-width:2048px){
+ #cs-deck .cs-sync-original{font-size:30px;line-height:1.32}
+ #cs-deck .cs-sync-translation{font-size:16px;line-height:1.65;margin-top:8px}
+ #cs-deck .cs-sync-line{padding:17px 0 20px}
+ #cs-deck.cs-reading .cs-lyric-original{font-size:24px}
+ #cs-deck.cs-reading .cs-lyric-translation{font-size:16px}
+}
