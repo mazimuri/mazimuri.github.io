@@ -201,3 +201,36 @@ button.cs-char-sound:not(:disabled):active{transform:scale(.80,.86)}
 button.cs-char-sound:not(:disabled):active .cs-speaker{transform:scale(var(--cs-pulse,1))}
 body.no-motion button.cs-char-sound:not(:disabled){transform:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){button.cs-char-sound:not(:disabled){transform:none!important;transition:none!important}}
+
+/* B.02 / full-height lyric reader, no changes to standard track view. */
+#cs-deck.cs-reading{height:calc(100dvh - var(--cs-top,76px) - 12px);max-height:calc(100dvh - var(--cs-top,76px) - 12px);overflow:hidden;padding:0;display:flex;flex-direction:column;background:linear-gradient(145deg,#20282b,#141b1e 60%)}
+#cs-deck.cs-reading>.cs-head,#cs-deck.cs-reading>h2,#cs-deck.cs-reading>.cs-caption,#cs-deck.cs-reading>.cs-card,#cs-deck.cs-reading>.cs-tabs,#cs-deck.cs-reading>#cs-main-return,#cs-deck.cs-reading>#cs-note{display:none!important}
+#cs-deck [hidden]{display:none!important}
+#cs-deck.cs-reading #cs-lyrics-pane{display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden}
+#cs-deck .cs-lyrics-head{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;padding:15px 14px 13px;border-bottom:1px solid #455354}
+#cs-deck #cs-lyrics-back{border:1px solid #63716e;padding:9px 8px;font:900 10px var(--mono);white-space:nowrap}
+#cs-deck #cs-lyrics-back:hover{border-color:var(--sound);color:var(--sound)}
+#cs-deck .cs-lyrics-heading{min-width:0;display:grid;gap:4px}
+#cs-deck .cs-lyrics-heading .cs-micro{font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cs-deck .cs-lyrics-heading strong{font:900 12px/1.2 var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cs-deck .cs-lyrics-head .cs-lang{margin:0;grid-template-columns:1fr 1fr;gap:3px}
+#cs-deck .cs-lyrics-head .cs-lang button{padding:8px 5px;font-size:8px;white-space:nowrap}
+#cs-deck .cs-lyrics-body{flex:1;min-height:0;position:relative;overflow:hidden;isolation:isolate}
+#cs-deck.cs-reading #cs-lyric-scroll{position:relative;height:100%;max-height:none;min-height:0;border:0;background:transparent;padding:0 24px;scrollbar-width:thin;scroll-padding:0;mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%)}
+#cs-deck.cs-reading #cs-lyric-scroll::before,#cs-deck.cs-reading #cs-lyric-scroll::after{content:"";display:block;pointer-events:none;height:var(--lyric-before,250px)}
+#cs-deck.cs-reading #cs-lyric-scroll::after{height:var(--lyric-after,250px)}
+#cs-deck.cs-reading #cs-lyric-scroll.cs-static-lyrics{padding:20px 24px;mask-image:none;-webkit-mask-image:none}
+#cs-deck.cs-reading #cs-lyric-scroll.cs-static-lyrics::before,#cs-deck.cs-reading #cs-lyric-scroll.cs-static-lyrics::after{display:none}
+#cs-deck .cs-sync-line{display:block;width:100%;text-align:left;border:0!important;background:transparent!important;box-shadow:none;padding:13px 0 15px;color:#82908e;transition:color .2s;outline-offset:3px}
+#cs-deck .cs-sync-original{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:850 23px/1.32 var(--sans);letter-spacing:-.035em;color:inherit}
+#cs-deck .cs-sync-translation{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:600 12px/1.65 var(--jpn);margin-top:6px;color:#7e8c89;transition:color .2s}
+#cs-deck .cs-sync-line.past{color:#657370}
+#cs-deck .cs-sync-line.past .cs-sync-translation{color:#667572}
+#cs-deck .cs-sync-line.active{color:var(--sound);color:color-mix(in srgb,var(--sound) 85%,#fff)}
+#cs-deck .cs-sync-line.active .cs-sync-translation{color:#f1efe8}
+@media(hover:hover) and (pointer:fine){#cs-deck .cs-sync-line:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.19em}}
+#cs-deck .cs-sync-line:focus-visible span{text-decoration:underline;text-underline-offset:.19em}
+#cs-deck #cs-lyric-follow{position:absolute;z-index:2;bottom:14px;left:50%;transform:translateX(-50%);background:#1d292cf5;border:1px solid var(--sound);color:#f1efe8;padding:9px 12px;font:800 10px var(--mono);white-space:nowrap;box-shadow:0 4px 12px #0006}
+#cs-deck .cs-unsynced-translation{margin:20px 0;border-top:1px solid #43514f;padding-top:12px}
+#cs-deck.cs-reading .cs-lyric-original{font-size:18px;font-weight:750}
+@media(max-width:800px){#cs-deck.cs-reading{height:calc(100dvh - 56px);max-height:calc(100dvh - 56px);padding:0}#cs-deck.cs-reading #cs-lyric-scroll{padding-inline:21px}#cs-deck .cs-lyrics-head{gap:6px;padding:12px 10px}#cs-deck .cs-lyrics-head .cs-lang button{padding:7px 4px}#cs-deck .cs-lyrics-heading strong{font-size:11px}}
