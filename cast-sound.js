@@ -93,7 +93,7 @@ function cancelLyricSlide(){++lyricScrollRun;if(lyricScrollFrame)cancelAnimation
 function slideMobileLyric(top){
  const from=lyricScroll.scrollTop,to=Math.max(0,Math.min(top,lyricScroll.scrollHeight-lyricScroll.clientHeight)),delta=to-from;
  if(Math.abs(delta)<1){lyricScroll.scrollTo({top:to,behavior:'instant'});return}
- const run=++lyricScrollRun,start=performance.now(),duration=420;
+ const run=++lyricScrollRun,start=performance.now(),duration=200;
  const step=now=>{
   lyricScrollFrame=0;
   if(run!==lyricScrollRun||!lyricVisible()||!lyricFollow)return;
