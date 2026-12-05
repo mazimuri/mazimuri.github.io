@@ -412,6 +412,7 @@ function renderWorldDetail(){
  const group=state.people.filter(c=>c.worldIds?.includes(w.id));
  const rawStories=Array.isArray(w.stories)?w.stories:[];
  const stories=rawStories.filter(t=>t.title?.trim());
+ const art=(Array.isArray(w.gallery)?w.gallery:[]).filter(g=>typeof g?.image==='string'&&g.image.trim());
  const mainLink=validUrl(w.link);
  const mainAlready=stories.some(t=>Boolean(mainLink)&&((storyPlotId(mainLink)&&storyPlotId(t.url)===storyPlotId(mainLink))||validUrl(t.url)===mainLink));
  const linkBlock=mainLink&&!mainAlready?`<a class="world-primary-link" href="${esc(mainLink)}" target="_blank" rel="noopener noreferrer"><span>↗ MAIN / WORLD LINK</span><b>登録した作品URLへ進む</b></a>`:'';
@@ -442,25 +443,68 @@ function renderWorldDetail(){
     <div class="wd4-brief">
       <div class="wd4-brief-kicker mono">WORLD INTELLIGENCE / 世界観の説明</div>
       <div class="wd4-description" data-short="${String((w.summary||'').length<110)}">${esc(w.summary||'世界観の詳細は準備中です。')}</div>
-      <div class="wd4-stats mono"><span><b>${String(stories.length).padStart(2,'0')}</b> STORY FILES</span><span><b>${String(group.length).padStart(2,'0')}</b> CONNECTED CAST</span></div>
+      <div class="wd4-stats mono">${stories.length?`<span><b>${String(stories.length).padStart(2,'0')}</b> STORY FILES</span>`:''}<span><b>${String(group.length).padStart(2,'0')}</b> CONNECTED CAST</span></div>
     </div>
    </section>
-   <button type="button" class="wd4-story-jump" data-world-story-jump>VIEW STORY FILES ▼</button>
+   ${stories.length?'<button type="button" class="wd4-story-jump" data-world-story-jump>VIEW STORY FILES ▼</button>':''}
    <div class="world-detail-main wd4-main">
-    <div id="wd4Stories" class="world-detail-section-title">
+    ${stories.length?`<div id="wd4Stories" class="world-detail-section-title">
       <div><span class="mono">01 / PLAYABLE STORIES</span><h3>STORY <i>FILES.</i></h3></div>
       <p>${String(stories.length).padStart(2,'0')} AVAILABLE FILES<br>PLAY A STORY / EXPLORE THE CAST</p>
     </div>
-    <div class="world-story-list">${stories.length?storyCards:'<p class="world-detail-empty">作品の登録はまだありません。</p>'}</div>
+    <div class="world-story-list">${storyCards}</div>`:''}
     ${linkBlock}
     <div class="world-detail-section-title cast-section">
-      <div><span class="mono">02 / CHARACTER NETWORK</span><h3>CONNECTED <i>CAST.</i></h3></div>
+      <div><span class="mono">${stories.length?'02':'01'} / CHARACTER NETWORK</span><h3>CONNECTED <i>CAST.</i></h3></div>
       <p>${String(group.length).padStart(2,'0')} REGISTERED CAST<br>DISCOVER CHARACTER PROFILES</p>
     </div>
     <div class="world-cast-grid">${group.length?group.map(c=>`<button type="button" class="world-cast-card" data-world-character="${esc(c.id)}" style="--cast-accent:${esc(c.colors.accent)}"><span class="world-cast-visual"><img data-crop-render src="${esc(icon(c))}" alt="" style="${cropStyle(c,'all')}"></span><span class="world-cast-info"><small class="mono">FILE #${esc(c.no)} ${c.playable?' / zeta':''}</small><strong>${esc(c.name)}</strong><em>SELECT CHARACTER ↗</em></span></button>`).join(''):'<p class="world-detail-empty">キャラクターはまだ登録されていません。</p>'}</div>
+    ${worldGalleryMarkup(art,stories.length?3:2)}
     <div class="world-detail-foot mono">© CAST / SIGNAL — WORLD DATA / CONNECTED STORY NETWORK</div>
    </div>
   </div>`;
+ mountWorldGallery(art);
+}
+
+let worldGalleryCleanup=()=>{};
+function worldGalleryMarkup(art,n){
+ if(!art.length)return '';
+ const multi=art.length>1,seq=multi?[art.length-1,...art.map((_,i)=>i),0]:[0],fmt=i=>String(i).padStart(2,'0');
+ const rail=next=>`<button type="button" class="wg-arrow ${next?'next':'prev'}" aria-label="${next?'次':'前'}の画像"><span class="rail-id">${next?'R / 02':'L / 01'}</span><span class="rail-blade"><svg viewBox="0 0 24 32" aria-hidden="true">${next?'<path d="M7 4l12 12L7 28"/><path d="M2 9l7 7-7 7" opacity=".45"/>':'<path d="M17 4L5 16l12 12"/><path d="M22 9l-7 7 7 7" opacity=".45"/>'}</svg></span><span class="rail-label">${next?'NEXT':'PREV'}</span><span class="rail-key">${next?'▸▸':'◂◂'}</span></button>`;
+ return `<section class="wd4-world-gallery"><div class="world-detail-section-title"><div><span class="mono">${fmt(n)} / WORLD VISUAL ARCHIVE</span><h3>WORLD <i>GALLERY.</i></h3></div><p>${fmt(art.length)} VISUAL FILES<br>ARTWORK / SCENES / MEMORIES</p></div><div class="wg-carousel ${multi?'':'single'}" tabindex="0" role="region" aria-label="WORLD GALLERY 画像を切り替え">${rail(false)}<div class="wg-window"><div class="wg-track no-transition">${seq.map((i,j)=>`<button type="button" class="wg-slide ${j===(multi?1:0)?'is-active':''}" data-photo="${i}" data-slot="${j}" aria-label="画像 ${i+1} ${esc(art[i].caption||'')}" ${multi&&(j===0||j===seq.length-1)?'data-clone aria-hidden="true" tabindex="-1"':''}><span class="wg-visual"><img src="${esc(art[i].image)}" alt="${esc(art[i].caption||'画像 '+(i+1))}" draggable="false" decoding="async"></span><span class="wg-foot"><small><span class="num">FILE / ${fmt(i+1)}</span>${esc(art[i].caption||'')}</small><b>↗</b></span></button>`).join('')}</div></div>${rail(true)}<div class="wg-meta"><span class="wg-counter" aria-live="polite">01 / ${fmt(art.length)}</span><div class="wg-dots">${art.map((_,i)=>`<button type="button" class="wg-dot" data-index="${i}" aria-label="画像${i+1}へ" aria-current="${i===0}"></button>`).join('')}</div><span class="wg-key-hint">← → KEY / CLICK TO EXPAND</span><span class="wg-mobile-hint">SWIPE / TAP TO EXPAND</span></div></div></section>`;
+}
+function mountWorldGallery(art){
+ worldGalleryCleanup();worldGalleryCleanup=()=>{};
+ const carousel=$('worldDetailContent').querySelector('.wg-carousel');if(!carousel||!art.length)return;
+ const track=carousel.querySelector('.wg-track'),win=carousel.querySelector('.wg-window'),slides=[...track.children],count=art.length,fmt=n=>String(n).padStart(2,'0'),wrap=i=>(i+count)%count;
+ let current=0,slot=count>1?1:0,busy=false,timer=0,frame=0,swipe=null,ignoreClick=0,lastWidth=-1,disposed=false;
+ const allowed=()=>!document.body.classList.contains('no-motion')&&(!matchMedia('(prefers-reduced-motion:reduce)').matches||(matchMedia('(max-width:800px)').matches&&document.body.classList.contains('mb-motion-opt-in')));
+ function sizeFrames(){
+  if(!win.clientWidth)return;
+  const mobile=matchMedia('(max-width:800px)').matches,base=win.clientWidth,maxW=Math.max(1,base*(count===1?(mobile?1:.78):mobile?.85:.37)-2),maxH=mobile?Math.min(360,base*1.03):Math.min(480,Math.max(215,maxW*.86));let tallest=0;
+  for(const slide of slides){const im=slide.querySelector('img'),ratio=im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:1.6,w=Math.min(maxW,maxH*ratio),h=w/ratio;slide.style.setProperty('--image-width',(w+2)+'px');slide.style.setProperty('--image-height',h+'px');tallest=Math.max(tallest,h+(mobile?32:38))}
+  track.style.setProperty('--stage-height',tallest+'px');carousel.style.setProperty('--rail-height',win.offsetHeight+'px');
+ }
+ function position(animate=true){
+  track.classList.toggle('no-transition',!animate||!allowed());const card=slides[slot],x=(win.clientWidth-card.offsetWidth)/2-card.offsetLeft;track.style.transform='translate3d('+x+'px,0,0)';
+  slides.forEach((s,i)=>{s.classList.toggle('is-active',i===slot);s.tabIndex=i===slot&&!s.hasAttribute('data-clone')?0:-1});
+  carousel.querySelector('.wg-counter').textContent=fmt(current+1)+' / '+fmt(count);carousel.querySelectorAll('.wg-dot').forEach((b,i)=>b.setAttribute('aria-current',String(i===current)));
+ }
+ function settle(){if(!busy)return;clearTimeout(timer);busy=false;if(slot===0||slot===count+1){slot=current+1;position(false);void track.offsetWidth;track.classList.remove('no-transition')}}
+ function move(step){if(count<2||disposed)return;if(busy)settle();current=wrap(current+step);slot+=step;busy=true;position(true);timer=setTimeout(settle,420);if(!allowed())settle()}
+ function jump(i){if(i===current||count<2)return;if(busy)settle();current=i;slot=i+1;busy=true;position(true);timer=setTimeout(settle,420);if(!allowed())settle()}
+ function relayout(){if(disposed||!carousel.isConnected||!win.clientWidth)return;if(busy)settle();sizeFrames();position(false);lastWidth=win.clientWidth}
+ relayout();frame=requestAnimationFrame(relayout);
+ slides.forEach(s=>{const im=s.querySelector('img');if(!im.complete)im.addEventListener('load',relayout,{once:true});s.onclick=()=>{if(performance.now()<ignoreClick)return;const i=+s.dataset.slot;if(i===slot){if(busy)settle();galleryState.items=art;lightboxOpen(current,slides[slot])}else if(Math.abs(i-slot)===1)move(i>slot?1:-1);else jump(+s.dataset.photo)}});
+ carousel.querySelector('.wg-arrow.prev').onclick=()=>move(-1);carousel.querySelector('.wg-arrow.next').onclick=()=>move(1);carousel.querySelectorAll('.wg-dot').forEach(b=>b.onclick=()=>jump(+b.dataset.index));
+ track.addEventListener('transitionend',e=>{if(e.target===track&&e.propertyName==='transform')settle()});
+ win.addEventListener('touchstart',e=>{const t=e.touches[0];swipe={x:t.clientX,y:t.clientY}},{passive:true});
+ win.addEventListener('touchend',e=>{if(!swipe)return;const t=e.changedTouches[0],dx=t.clientX-swipe.x,dy=t.clientY-swipe.y;swipe=null;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.25){ignoreClick=performance.now()+350;move(dx<0?1:-1)}},{passive:true});
+ win.addEventListener('touchcancel',()=>swipe=null,{passive:true});
+ const key=e=>{if(state.panel!=='worldDetailPanel'||document.body.classList.contains('admin-open')||!$('galleryLightbox').hidden||count<2||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key)||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return;const b=carousel.getBoundingClientRect(),p=$('worldDetailContent').getBoundingClientRect();if(!carousel.contains(document.activeElement)&&(b.bottom<p.top+24||b.top>p.bottom-24))return;e.preventDefault();e.stopImmediatePropagation();move(e.key==='ArrowRight'?1:-1)};
+ document.addEventListener('keydown',key,true);
+ const ro=new ResizeObserver(()=>{if(win.clientWidth&&win.clientWidth!==lastWidth)relayout()});ro.observe(win);
+ worldGalleryCleanup=()=>{disposed=true;clearTimeout(timer);cancelAnimationFrame(frame);ro.disconnect();document.removeEventListener('keydown',key,true)};
 }
 
 const communityTag=()=>String(website().faTag||'').trim()||'#まじむり受信中';
@@ -499,7 +543,7 @@ function startMobilePanelMotion(el){
  }));
 }
 function open(which,routing=true){const slideIn=mobilePanelIds.includes(which)&&state.panel!==which&&mobileMotionAllowed();if(which!=='dossier'){state.returnWorldId='';state.returnWorldScroll=0}close(false);state.panel=which;const el=$(which);if(slideIn)el.classList.add(mobilePanelPrimeClass(el));el.setAttribute('aria-hidden','false');el.classList.add('open');$('scrim').hidden=false;requestAnimationFrame(()=>$('scrim').classList.add('visible'));document.body.style.overflow='hidden';document.body.classList.toggle('detail-open',which==='dossier');if(which==='dossier'){renderDossier();$('dossierContent').scrollTop=0;syncWorldReturn()}if(which==='directory'){renderDirectory();requestAnimationFrame(showSelectedAllCast)}if(which==='worldsPanel')renderWorlds();if(which==='worldDetailPanel')renderWorldDetail();if(which==='aboutPanel')renderAbout();setNav();if(routing)route(which==='dossier'?'char/'+cur().id+'/'+state.tab:which==='directory'?'index':which==='aboutPanel'?'about':which==='worldDetailPanel'?'world/'+state.world:'worlds');if(slideIn)startMobilePanelMotion(el);else el.querySelector('[data-close]')?.focus({preventScroll:true})}
-function close(routing=true){resetMobilePanelMotion();hideConnectionTooltip();$$('.dossier,.directory').forEach(el=>{el.classList.remove('open');el.setAttribute('aria-hidden','true')});$('scrim').classList.remove('visible');$('scrim').hidden=true;document.body.style.overflow='';document.body.classList.remove('detail-open');const before=state.panel;state.panel=null;setNav();if(before&&routing&&cur())route('char/'+cur().id)}
+function close(routing=true){worldGalleryCleanup();resetMobilePanelMotion();hideConnectionTooltip();$$('.dossier,.directory').forEach(el=>{el.classList.remove('open');el.setAttribute('aria-hidden','true')});$('scrim').classList.remove('visible');$('scrim').hidden=true;document.body.style.overflow='';document.body.classList.remove('detail-open');const before=state.panel;state.panel=null;setNav();if(before&&routing&&cur())route('char/'+cur().id)}
 function placeSelectWorldReturn(){
  const b=$('worldSelectReturn'),mini=$('cs-mini'),hero=$('hero');if(!b||!mini||!hero)return;
  // The same contextual action survives the entire SELECT / dossier journey.
