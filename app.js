@@ -475,20 +475,41 @@ function renderWorldDetail(){
 let worldGalleryCleanup=()=>{},worldGalleryReturn=null;
 function worldGalleryMarkup(art,n){
  if(!art.length)return '';
- const multi=art.length>1,seq=multi?[art.length-1,...art.map((_,i)=>i),0]:[0],fmt=i=>String(i).padStart(2,'0');
+ const multi=art.length>1,ids=art.map((_,i)=>i),seq=multi?[...ids,...ids,...ids]:[0],fmt=i=>String(i).padStart(2,'0');
  const rail=next=>`<button type="button" class="wg-arrow ${next?'next':'prev'}" aria-label="${next?'次':'前'}の画像"><span class="rail-id">${next?'R / 02':'L / 01'}</span><span class="rail-blade"><svg viewBox="0 0 24 32" aria-hidden="true">${next?'<path d="M7 4l12 12L7 28"/><path d="M2 9l7 7-7 7" opacity=".45"/>':'<path d="M17 4L5 16l12 12"/><path d="M22 9l-7 7 7 7" opacity=".45"/>'}</svg></span><span class="rail-label">${next?'NEXT':'PREV'}</span><span class="rail-key">${next?'▸▸':'◂◂'}</span></button>`;
- return `<section class="wd4-world-gallery"><div class="world-detail-section-title"><div><span class="mono">${fmt(n)} / WORLD VISUAL ARCHIVE</span><h3>WORLD <i>GALLERY.</i></h3></div><p>${fmt(art.length)} VISUAL FILES<br>ARTWORK / SCENES / MEMORIES</p></div><div class="wg-carousel ${multi?'':'single'}" tabindex="0" role="region" aria-label="WORLD GALLERY 画像を切り替え">${rail(false)}<div class="wg-window"><div class="wg-track no-transition">${seq.map((i,j)=>`<button type="button" class="wg-slide ${j===(multi?1:0)?'is-active':''}" data-photo="${i}" data-slot="${j}" aria-label="画像 ${i+1} ${esc(art[i].caption||'')}" ${multi&&(j===0||j===seq.length-1)?'data-clone aria-hidden="true" tabindex="-1"':''}><span class="wg-visual"><img src="${esc(art[i].image)}" alt="${esc(art[i].caption||'画像 '+(i+1))}" draggable="false" decoding="async"></span><span class="wg-foot"><small><span class="num">FILE / ${fmt(i+1)}</span>${esc(art[i].caption||'')}</small><b>↗</b></span></button>`).join('')}</div></div>${rail(true)}<div class="wg-meta"><span class="wg-counter" aria-live="polite">01 / ${fmt(art.length)}</span><div class="wg-dots">${art.map((_,i)=>`<button type="button" class="wg-dot" data-index="${i}" aria-label="画像${i+1}へ" aria-current="${i===0}"></button>`).join('')}</div><span class="wg-key-hint">← → KEY / CLICK TO EXPAND</span><span class="wg-mobile-hint">SWIPE / TAP TO EXPAND</span></div></div></section>`;
+ return `<section class="wd4-world-gallery"><div class="world-detail-section-title"><div><span class="mono">${fmt(n)} / WORLD VISUAL ARCHIVE</span><h3>WORLD <i>GALLERY.</i></h3></div><p>${fmt(art.length)} VISUAL FILES<br>ARTWORK / SCENES / MEMORIES</p></div><div class="wg-carousel ${multi?'':'single'}" tabindex="0" role="region" aria-label="WORLD GALLERY 画像を切り替え">${rail(false)}<div class="wg-window"><div class="wg-track no-transition">${seq.map((i,j)=>`<button type="button" class="wg-slide ${j===(multi?art.length:0)?'is-active':''}" data-photo="${i}" data-slot="${j}" aria-label="画像 ${i+1} ${esc(art[i].caption||'')}" ${multi&&(j<art.length||j>=2*art.length)?'data-clone aria-hidden="true" tabindex="-1"':''}><span class="wg-visual"><img src="${esc(art[i].image)}" alt="${esc(art[i].caption||'画像 '+(i+1))}" draggable="false" decoding="async"></span><span class="wg-foot"><small><span class="num">FILE / ${fmt(i+1)}</span>${esc(art[i].caption||'')}</small><b>↗</b></span></button>`).join('')}</div></div>${rail(true)}<div class="wg-meta"><span class="wg-counter" aria-live="polite">01 / ${fmt(art.length)}</span><div class="wg-dots">${art.map((_,i)=>`<button type="button" class="wg-dot" data-index="${i}" aria-label="画像${i+1}へ" aria-current="${i===0}"></button>`).join('')}</div><span class="wg-key-hint">← → KEY / CLICK TO EXPAND</span><span class="wg-mobile-hint">SWIPE / TAP TO EXPAND</span></div></div></section>`;
 }
 function mountWorldGallery(art){
  worldGalleryCleanup();worldGalleryCleanup=()=>{};
  const carousel=$('worldDetailContent').querySelector('.wg-carousel');if(!carousel||!art.length)return;
- const track=carousel.querySelector('.wg-track'),win=carousel.querySelector('.wg-window'),slides=[...track.children],count=art.length,fmt=n=>String(n).padStart(2,'0'),wrap=i=>(i+count)%count;
- let current=0,slot=count>1?1:0,busy=false,timer=0,frame=0,swipe=null,ignoreClick=0,lastWidth=-1,disposed=false;
+ const track=carousel.querySelector('.wg-track'),win=carousel.querySelector('.wg-window'),slides=[...track.children],count=art.length,fmt=n=>String(n).padStart(2,'0'),wrap=i=>((i%count)+count)%count;
+ let baseSlot=count>1?count:0,current=0,slot=baseSlot,busy=false,timer=0,frame=0,swipe=null,ignoreClick=0,lastWidth=-1,disposed=false;
+ const ratios=new Map();
  const allowed=()=>!document.body.classList.contains('no-motion')&&(!matchMedia('(prefers-reduced-motion:reduce)').matches||(matchMedia('(max-width:800px)').matches&&document.body.classList.contains('mb-motion-opt-in')));
+ // All repeated cards must have identical dimensions before the track is recentered.
  function sizeFrames(){
   if(!win.clientWidth)return;
-  const mobile=matchMedia('(max-width:800px)').matches,base=win.clientWidth,maxW=Math.max(1,base*(count===1?(mobile?1:.78):mobile?.85:.37)-2),maxH=mobile?Math.min(360,base*1.03):Math.min(480,Math.max(215,maxW*.86));let tallest=0;
-  for(const slide of slides){const im=slide.querySelector('img'),ratio=im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:1.6,w=Math.min(maxW,maxH*ratio),h=w/ratio;slide.style.setProperty('--image-width',(w+2)+'px');slide.style.setProperty('--image-height',h+'px');tallest=Math.max(tallest,h+(mobile?32:38))}
+  const mobile=matchMedia('(max-width:800px)').matches,base=win.clientWidth,maxW=Math.max(1,base*(count===1?(mobile?1:.78):mobile?.85:.37)-2),maxH=mobile?Math.min(360,base*1.03):Math.min(480,Math.max(215,maxW*.86));
+  let tallest=0,widest=0;
+  for(const slide of slides){const im=slide.querySelector('img');if(im.naturalWidth&&im.naturalHeight)ratios.set(+slide.dataset.photo,im.naturalWidth/im.naturalHeight)}
+  const sizes=art.map((_,i)=>{const ratio=ratios.get(i)||1.6,w=Math.min(maxW,maxH*ratio),h=w/ratio;tallest=Math.max(tallest,h+(mobile?32:38));widest=Math.max(widest,w+2);return {w:w+2,h}});
+  function apply(slide){const d=sizes[+slide.dataset.photo];slide.style.setProperty('--image-width',d.w+'px');slide.style.setProperty('--image-height',d.h+'px')}
+  slides.forEach(apply);
+  if(count>1){
+   const cycle=slides[baseSlot+count].offsetLeft-slides[baseSlot].offsetLeft;
+   const gap=parseFloat(getComputedStyle(track).columnGap)||0;
+   // The outer repeat also has to cover the viewport while the selected
+   // card is one step outside the central cycle. Add full cycles only if needed.
+   const needed=Math.max(1,Math.ceil((base/2+widest+gap)/Math.max(1,cycle)));
+   const have=baseSlot/count;
+   if(cycle>0&&needed>have){
+    const extra=needed-have,originals=slides.slice(baseSlot,baseSlot+count),left=[],right=[];
+    function cloneCard(original){const node=original.cloneNode(true);node.classList.remove('is-active');node.setAttribute('data-clone','');node.setAttribute('aria-hidden','true');node.tabIndex=-1;apply(node);return node}
+    for(let i=0;i<extra;i++){for(const original of originals){left.push(cloneCard(original));right.push(cloneCard(original))}}
+    track.prepend(...left);track.append(...right);slides.splice(0,0,...left);slides.push(...right);baseSlot+=left.length;slot+=left.length;
+    slides.forEach((node,i)=>node.dataset.slot=String(i));
+   }
+  }
   track.style.setProperty('--stage-height',tallest+'px');carousel.style.setProperty('--rail-height',win.offsetHeight+'px');
  }
  function position(animate=true){
@@ -496,12 +517,13 @@ function mountWorldGallery(art){
   slides.forEach((s,i)=>{s.classList.toggle('is-active',i===slot);s.tabIndex=i===slot&&!s.hasAttribute('data-clone')?0:-1});
   carousel.querySelector('.wg-counter').textContent=fmt(current+1)+' / '+fmt(count);carousel.querySelectorAll('.wg-dot').forEach((b,i)=>b.setAttribute('aria-current',String(i===current)));
  }
- function settle(){if(!busy)return;clearTimeout(timer);busy=false;if(slot===0||slot===count+1){slot=current+1;position(false);void track.offsetWidth;track.classList.remove('no-transition')}}
+ function settle(){if(!busy)return;clearTimeout(timer);busy=false;if(slot<baseSlot||slot>=baseSlot+count){slot=baseSlot+current;position(false);void track.offsetWidth;track.classList.remove('no-transition')}}
  function move(step){if(count<2||disposed)return;if(busy)settle();current=wrap(current+step);slot+=step;busy=true;position(true);timer=setTimeout(settle,420);if(!allowed())settle()}
- function jump(i){if(i===current||count<2)return;if(busy)settle();current=i;slot=i+1;busy=true;position(true);timer=setTimeout(settle,420);if(!allowed())settle()}
+ function jump(i,targetSlot){if(count<2)return;if(busy)settle();if(i===current)return;current=i;slot=Number.isInteger(targetSlot)?targetSlot:baseSlot+i;busy=true;position(true);timer=setTimeout(settle,420);if(!allowed())settle()}
  function relayout(){if(disposed||!carousel.isConnected||!win.clientWidth)return;if(busy)settle();sizeFrames();position(false);lastWidth=win.clientWidth}
  relayout();frame=requestAnimationFrame(relayout);
- slides.forEach(s=>{const im=s.querySelector('img');if(!im.complete)im.addEventListener('load',relayout,{once:true});s.onclick=()=>{if(performance.now()<ignoreClick)return;const i=+s.dataset.slot;if(i===slot){if(busy)settle();galleryState.items=art;worldGalleryReturn=index=>{current=index;slot=count>1?index+1:0;position(false);return slides[slot]};lightboxOpen(current,slides[slot])}else if(Math.abs(i-slot)===1)move(i>slot?1:-1);else jump(+s.dataset.photo)}});
+ track.addEventListener('load',e=>{const im=e.target,slide=im.closest?.('.wg-slide');if(!slide||!im.naturalWidth||!im.naturalHeight)return;const i=+slide.dataset.photo,ratio=im.naturalWidth/im.naturalHeight;if(ratios.get(i)!==ratio)relayout()},true);
+ track.addEventListener('click',e=>{const card=e.target.closest('.wg-slide');if(!card||performance.now()<ignoreClick)return;const i=+card.dataset.slot,photo=+card.dataset.photo;if(i===slot){if(busy)settle();galleryState.items=art;worldGalleryReturn=index=>{current=index;slot=baseSlot+index;position(false);return slides[slot]};lightboxOpen(current,slides[slot])}else if(Math.abs(i-slot)===1)move(i>slot?1:-1);else jump(photo,i)});
  carousel.querySelector('.wg-arrow.prev').onclick=()=>move(-1);carousel.querySelector('.wg-arrow.next').onclick=()=>move(1);carousel.querySelectorAll('.wg-dot').forEach(b=>b.onclick=()=>jump(+b.dataset.index));
  track.addEventListener('transitionend',e=>{if(e.target===track&&e.propertyName==='transform')settle()});
  win.addEventListener('touchstart',e=>{const t=e.touches[0];swipe={x:t.clientX,y:t.clientY}},{passive:true});
