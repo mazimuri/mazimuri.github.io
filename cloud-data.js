@@ -45,7 +45,7 @@
   function defaults(doc){
     const d=clone(doc);
     d.site={...(seed?.site||{}),...(d.site||{})};
-    d.worlds.forEach(w=>{w.stories??=[];w.firstPublishedAt??=null});
+    d.worlds.forEach(w=>{w.stories??=[];if(!Array.isArray(w.gallery))w.gallery=[];w.firstPublishedAt??=null});
     d.characters.forEach(c=>{
       c.reading??='';c.aliases??='';c.gender??='';c.quote??='';c.relationships??=[];
       c.artPosition??={x:0,y:0,zoom:1};
@@ -156,7 +156,7 @@
     const add=(obj,key)=>{if(obj&&typeof obj[key]==='string'&&obj[key])fields.push([obj,key])};
     add(d.site?.soundtrack,'jacket');
     for(const c of d.characters){add(c,'artwork');add(c,'icon');add(c.soundtrack,'jacket');for(const g of c.gallery||[])add(g,'image')}
-    for(const w of d.worlds)add(w,'image');
+    for(const w of d.worlds){add(w,'image');for(const g of w.gallery||[])add(g,'image')}
     return fields;
   }
   function validateImageBlob(blob){
@@ -307,7 +307,7 @@
       c.icon=await transform(c.icon,c.name+' アイコン');
       for(const g of c.gallery||[])g.image=await transform(g.image,c.name+' ギャラリー');
     }
-    for(const w of publicDoc.worlds)w.image=await transform(w.image,w.title+' WORLD画像');
+    for(const w of publicDoc.worlds){w.image=await transform(w.image,w.title+' WORLD画像');for(const g of w.gallery||[])g.image=await transform(g.image,w.title+' WORLD GALLERY')}
     // Replace image data URIs on the corresponding public characters in the
     // working draft as well, preventing duplicate uploads on future publishes.
     function replaceStoredImage(value){return converted.get(value)||value}
@@ -320,7 +320,7 @@
       }
     }
     for(const w of nextDraft.worlds){
-      if(publicDoc.worlds.some(x=>x.id===w.id))w.image=replaceStoredImage(w.image);
+      if(publicDoc.worlds.some(x=>x.id===w.id)){w.image=replaceStoredImage(w.image);for(const g of w.gallery||[])g.image=replaceStoredImage(g.image)}
     }
   }
 
