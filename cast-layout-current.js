@@ -46,9 +46,6 @@
   function refreshBriefs(){
     document.querySelectorAll("#worldDetailPanel .wd4-description").forEach(el=>{
       let btn=el.parentElement.querySelector(".cast-brief-toggle");
-      if(!desktop.matches){
-        el.removeAttribute("data-cast-fold");if(btn)btn.remove();return;
-      }
       if(!el.clientWidth)return;
       const line=parseFloat(getComputedStyle(el).lineHeight);
       const long=el.scrollHeight>line*5.5+2;
