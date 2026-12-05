@@ -260,15 +260,15 @@ function relationPanel(c){
    const relation=String(rel.type||'関連キャラ').trim();
    const more=String(rel.detail||'').trim();
    const explanation=[relation,more].filter(Boolean).join(' / ');
-   return `<button class="connection-avatar" type="button" data-related-id="${esc(char.id)}" data-connection-name="${esc(char.name)}" data-connection-type="${esc(relation)}" data-connection-detail="${esc(more)}" style="--avatar-accent:${esc(char.colors?.accent||'#d5dfd9')}" aria-label="${esc(char.name)} — ${esc(explanation)}。プロフィールへ移動">
+   return `<button class="connection-avatar" type="button" data-related-id="${esc(char.id)}" data-connection-name="${esc(char.name)}" data-connection-type="${esc(relation)}" data-connection-detail="${esc(more)}" style="--avatar-accent:${esc(char.colors?.accent||'#d5dfd9')}" aria-label="${esc(char.name)} — ${esc(explanation)}。関係性を見る / プロフィールへ移動" aria-expanded="false">
      <span class="connection-avatar-frame"><img data-crop-render src="${esc(icon(char))}" style="${cropStyle(char,'all')}" alt="" loading="lazy"></span>
-     <span class="connection-avatar-indicator" aria-hidden="true">↗</span>
+     <span class="connection-avatar-indicator" aria-hidden="true"><i class="connection-pc-arrow">↗</i><i class="connection-tap-plus">+</i></span>
    </button>`;
  }).join('');
- const worldLinks=worlds.map(w=>`<button type="button" class="connection-world-link" data-related-world="${esc(w.id)}"><span class="connection-world-label">WORLD <b>${esc(w.title)}</b></span><span aria-hidden="true">↗</span></button>`).join('');
+ const worldLinks=worlds.map(w=>`<button type="button" class="connection-world-link" data-related-world="${esc(w.id)}"><span class="connection-world-label">WORLD</span><b class="connection-world-name">${esc(w.title)}</b><span aria-hidden="true">↗</span></button>`).join('');
  return `<section class="file-profile-section file-connections" aria-label="関連キャラと所属WORLD">
    <div class="file-section-label mono"><b>03</b><span>CONNECTIONS <small>関連キャラ</small></span></div>
-   ${relationships.length?`<div class="connection-avatars" role="group" aria-label="関連キャラのプロフィール">${faces}</div>`:''}
+   ${relationships.length?`<p class="connection-tap-hint">TAP TO VIEW CONNECTION / アイコンをタップして関係性を見る</p><div class="connection-avatars" role="group" aria-label="関連キャラのプロフィール">${faces}</div><div class="connection-detail-panel" id="connectionDetailPanel" hidden></div>`:''}
    ${worldLinks?`<div class="connection-worlds-compact">${worldLinks}</div>`:''}
  </section>`;
 }
@@ -278,7 +278,7 @@ function renderDossier(){const c=cur();if(!c)return;
  $$('.dossier-tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===state.tab)));
  const box=$('dossierContent');box.style.animation='none';void box.offsetWidth;box.style.animation='';
  if(state.tab==='profile'){
- const basic=[['TYPE',c.roleJa||c.role],['SPECIES',c.species],['GENDER',c.gender]].filter(f=>String(f[1]||'').trim());
+ const basic=[['TYPE',c.roleJa||c.role],['種族',c.species],['性別',c.gender]].filter(f=>String(f[1]||'').trim());
  const secondary=[['年齢',c.age],['身長',c.height]].filter(f=>String(f[1]||'').trim());
  const extraFields=(c.fields||[]).filter(f=>f.label&&f.value),tags=(c.tags||[]);
  box.innerHTML=`<div class="file-profile-v59 file-profile-v592 file-profile-v593">
@@ -299,19 +299,25 @@ function renderDossier(){const c=cur();if(!c)return;
    ${relationPanel(c)}
    ${tags.length?`<section class="file-profile-section file-keywords"><div class="file-section-label mono"><b>04</b><span>KEYWORDS <small>タグ</small></span></div><div class="file-tags">${tags.map(t=>`<span># ${esc(t)}</span>`).join('')}</div></section>`:''}
  </div>`;
- } else if(state.tab==='story'){
- const works=c.workRecords.length?c.workRecords.map((t,i)=>{const tag=validUrl(t.url)?'a':'div',attrs=tag==='a'?`href="${esc(validUrl(t.url))}" target="_blank" rel="noopener noreferrer"`:'';return `<${tag} ${attrs} class="work-row ${tag==='a'?'work-clickable':''}"><div><small>STORY / ${String(i+1).padStart(2,'0')}</small><strong>${esc(t.title||'')}</strong></div><span class="work-arrow">${tag==='a'?'↗':'—'}</span></${tag}>`}).join(''):'<p class="tab-paragraph">作品はまだ登録されていません。</p>';
- box.innerHTML=`<div class="tab-kicker">02 / APPEARANCE HISTORY</div>${works}<button class="go-link" type="button" id="relatedWorld"><span>この世界の詳細を見る<small>EXPLORE WORLD / ${esc(c.world)}</small></span><span>↗</span></button>`;
- $('relatedWorld').onclick=()=>openWorld(c.worldIds?.[0]);
+ } else if(state.tab==='story'||state.tab==='links'){
+ const works=(c.workRecords||[]).filter(t=>String(t?.title||'').trim());
+ const seen=new Set();
+ const isZeta=u=>{try{const host=new URL(u).hostname.toLowerCase();return host==='zeta-ai.io'||host.endsWith('.zeta-ai.io')}catch{return false}};
+ const key=u=>{const id=isZeta(u)?storyPlotId(u):'';if(id)return 'zeta:'+id;try{return new URL(u).href}catch{return u}};
+ const ext=u=>`href="${esc(u)}" target="_blank" rel="noopener noreferrer"`;
+ const fmt=n=>String(n).padStart(2,'0');
+ const cards=works.map((t,i)=>{const u=validUrl(t.url);if(u)seen.add(key(u));const tag=u?'a':'div';return `<${tag} class="sf-story-card${u?'':' pending'}" ${u?ext(u):''}><span class="sf-file-no">${fmt(i+1)}</span><span class="sf-copy"><small>${u?(isZeta(u)?'ZETA / PLAYABLE STORY':'STORY / EXTERNAL'):'STORY / ARCHIVE'}</small><strong>${esc(t.title)}</strong></span><span class="sf-action">${u?(isZeta(u)?'zetaで遊ぶ':'作品を見る'):'リンクなし'}<b>${u?'↗':'—'}</b></span></${tag}>`}).join('');
+ const links=(c.links||[]).filter(l=>{const u=validUrl(l?.url);if(!u||seen.has(key(u)))return false;seen.add(key(u));return true});
+ const worlds=(c.worldIds||[]).map(worldById).filter(Boolean);
+ const head=(title,sub,meta='')=>`<div class="sf-section-head"><h2>${title} <i>${sub}.</i></h2>${meta?'<small>'+meta+'</small>':''}</div>`;
+ box.innerHTML=`<div class="sf-story-view"><div class="tab-kicker">02 / APPEARANCE HISTORY &amp; ACCESS</div>${head('STORY','FILES',fmt(works.length)+' REGISTERED<br>APPEARING WORKS')}<div class="sf-story-list">${cards||'<p class="sf-empty">登録された作品はありません。</p>'}</div>${links.length?head('OTHER','LINKS')+'<div class="sf-external">'+links.map(l=>`<a ${ext(l.url)}><span>EXTERNAL</span><strong>${esc(l.label||l.url)}</strong><b>↗</b></a>`).join('')+'</div>':''}${worlds.length?head('WORLD','FILE')+'<div class="sf-external">'+worlds.map(w=>`<button type="button" data-related-world="${esc(w.id)}"><span>WORLD</span><strong>${esc(w.title)}</strong><b>↗</b></button>`).join('')+'</div>':''}<div class="sf-share-row"><button type="button" class="sf-share" id="copyLink">⧉ COPY CHARACTER URL</button></div></div>`;
+ $('copyLink').onclick=async()=>{const url=new URL('https://mazimuri.github.io/');url.hash='char/'+c.id+'/profile';try{await navigator.clipboard.writeText(url.href);toast('URLをコピーしました')}catch{window.prompt('このURLをコピー',url.href)}};
  } else if(state.tab==='gallery'){
  const art=[{image:c.artwork,caption:'MAIN VISUAL'},...(c.gallery||[])].filter(x=>x.image);
  galleryState.items=art;galleryState.focus=Math.max(0,Math.min(galleryState.focus,art.length-1));
  box.innerHTML=`<div class="tab-kicker">03 / VISUAL ARCHIVE</div><div class="gallery-heading"><div><strong>VISUAL <i>FILES.</i></strong><span class="mono">KEEP THE PROPORTIONS. EXPLORE THE DETAILS.</span></div><span class="gallery-total mono">${String(art.length).padStart(2,'0')} FILES / CLICK TO EXPAND ↗</span></div><div class="gallery-mode-row"><span class="mono">DISPLAY MODE /</span><button type="button" class="gallery-mode ${galleryState.view==='mosaic'?'active':''}" data-gallery-mode="mosaic" aria-pressed="${galleryState.view==='mosaic'}">▦ ALBUM</button><button type="button" class="gallery-mode ${galleryState.view==='select'?'active':''}" data-gallery-mode="select" aria-pressed="${galleryState.view==='select'}">◈ SELECT</button></div>
  ${galleryState.view==='mosaic'?`<div class="gallery-mosaic${art.length===1?' gallery-single':''}" aria-label="ギャラリー画像一覧">${art.map((a,i)=>`<button type="button" class="gallery-tile" data-gallery-open="${i}" aria-label="画像 ${i+1}: ${esc(a.caption||c.name)}を全体表示"><span class="gallery-picture"><img src="${esc(a.image)}" alt="${esc(a.caption||c.name)}" loading="lazy"><span class="gallery-zoom" aria-hidden="true">↗</span></span><span class="gallery-tile-label"><b>${String(i+1).padStart(2,'0')}</b><span>${esc(a.caption||'ARTWORK')}</span><em>VIEW FULL ↗</em></span></button>`).join('')}</div>`:`<div class="gallery-select-display"><button type="button" data-gallery-open="${Math.min(galleryState.focus,art.length-1)}" class="gallery-select-focus" aria-label="選択中の画像を拡大表示"><img src="${esc(art[Math.min(galleryState.focus,art.length-1)]?.image||'')}" alt="${esc(art[Math.min(galleryState.focus,art.length-1)]?.caption||'')}" loading="lazy"><span>VIEW FULL ↗</span></button><div class="gallery-select-rail" aria-label="ギャラリー画像を選択">${art.map((a,i)=>`<button type="button" data-gallery-select="${i}" aria-label="${i+1}枚目の画像を選択" aria-pressed="${i===galleryState.focus}"><span><img src="${esc(a.image)}" alt="" loading="lazy"></span><b>${String(i+1).padStart(2,'0')}</b></button>`).join('')}</div><span class="gallery-select-caption mono">${esc(art[Math.min(galleryState.focus,art.length-1)]?.caption||'ARTWORK')} / ${String(galleryState.focus+1).padStart(2,'0')}-${String(art.length).padStart(2,'0')}</span></div>`}${art.length?'':'<p class="tab-paragraph">画像はまだ登録されていません。</p>'}`;
- } else {
- const links=[...(c.workRecords||[]).filter(x=>validUrl(x.url)).map(x=>({label:x.title,url:x.url})),...(c.links||[]).filter(x=>validUrl(x.url))];
- box.innerHTML=`<div class="tab-kicker">04 / EXTERNAL TRANSMISSION</div><h3 class="tab-subtitle">キャラに会いにいく。</h3>${links.map(l=>`<a class="go-link" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(l.label)}<small>EXTERNAL LINK</small></span><span>↗</span></a>`).join('')||'<p class="tab-paragraph">外部リンクはまだありません。</p>'}<button class="go-link" id="copyLink"><span>キャラページのリンクをコピー<small>COPY CHARACTER URL</small></span><span>⧉</span></button><p class="notice">この試作品はローカル動作です。インターネット公開後に共有用URLが使えるようになります。</p>`;
- $('copyLink').onclick=()=>{if(location.protocol==='file:'||location.hostname==='localhost'){toast('まだ公開用URLはありません。正式公開後に利用できます');return}const url=new URL(location.href);url.hash='char/'+c.id+'/profile';navigator.clipboard?.writeText(url.href).then(()=>toast('URLをコピーしました')).catch(()=>window.prompt('このURLをコピー',url.href))};
+
  }
 }
 /* ALL CAST / responsive cartridge roster.
@@ -576,9 +582,9 @@ function returnToOriginWorld(){
  return true;
 }
 function openWorld(id){if(!worldById(id))return;state.world=id;state.filter='all';$('search').value='';open('worldDetailPanel')}
-function tab(k){hideConnectionTooltip();state.tab=k;renderDossier();$('dossierContent').scrollTop=0;route('char/'+cur().id+'/'+k)}
+function tab(k){hideConnectionTooltip();if(k==='links')k='story';state.tab=k;renderDossier();$('dossierContent').scrollTop=0;route('char/'+cur().id+'/'+k)}
 function onRoute(alreadyLoaded=false){if(document.body.classList.contains('admin-open'))return;const path=decodeURIComponent(location.hash.replace(/^#/,'')),parts=path.split('/');if(parts[0]==='char'){
- const i=state.people.findIndex(c=>c.id===parts[1]);if(i>=0){const origin=history.state?.castWorldReturn;state.returnWorldId=origin?.characterId===parts[1]&&worldById(origin.id)?origin.id:'';state.returnWorldScroll=state.returnWorldId?Math.max(0,Number(origin.scroll)||0):0;if(alreadyLoaded!==true||state.index!==i){const changed=state.index!==i;state.index=i;if(!mobileFrame()||changed)load({animate:mobileFrame()&&changed})}if(['profile','story','gallery','links'].includes(parts[2])){state.tab=parts[2];open('dossier',false)}else close(false);return}
+ const i=state.people.findIndex(c=>c.id===parts[1]);if(i>=0){const origin=history.state?.castWorldReturn;state.returnWorldId=origin?.characterId===parts[1]&&worldById(origin.id)?origin.id:'';state.returnWorldScroll=state.returnWorldId?Math.max(0,Number(origin.scroll)||0):0;if(alreadyLoaded!==true||state.index!==i){const changed=state.index!==i;state.index=i;if(!mobileFrame()||changed)load({animate:mobileFrame()&&changed})}if(['profile','story','gallery','links'].includes(parts[2])){state.tab=parts[2]==='links'?'story':parts[2];open('dossier',false)}else close(false);return}
  }state.returnWorldId='';state.returnWorldScroll=0;if(parts[0]==='world'&&worldById(parts[1])){state.world=parts[1];open('worldDetailPanel',false);return}if(path==='index'){state.world='';state.filter='all';open('directory',false);return}if(path==='worlds'){open('worldsPanel',false);return}if(path==='about'){open('aboutPanel',false);return}close(false)}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(state.timer);state.timer=setTimeout(()=>el.classList.remove('show'),3600)}
 function refresh(mode='published',previewDoc=null){const id=cur()?.id;state.mode=mode;hydrate(mode==='draft'?(previewDoc||api.getDraft()):api.getPublished(),mode);state.index=Math.max(0,state.people.findIndex(c=>c.id===id));const routeId=location.hash.slice(1).split('/');if(routeId[0]==='char'){try{const i=state.people.findIndex(c=>c.id===decodeURIComponent(routeId[1]||''));if(i>=0)state.index=i}catch{}}if(!state.people.length)state.index=0;close(false);load({animate:false});renderAbout();onRoute(true);$('draftIndicator').hidden=mode!=='draft';window.dispatchEvent(new Event('cast-sound-refresh'));}
@@ -588,7 +594,7 @@ const connectionTooltip=$('connectionTooltip');
 let activeConnection=null;
 function hideConnectionTooltip(){activeConnection=null;connectionTooltip.hidden=true;connectionTooltip.setAttribute('aria-hidden','true')}
 function showConnectionTooltip(el){
- if(!el?.classList.contains('connection-avatar'))return;
+ if(mobileFrame()||!el?.classList.contains('connection-avatar'))return;
  activeConnection=el;
  $('connectionTooltipName').textContent=el.dataset.connectionName||'';
  $('connectionTooltipRelation').textContent=el.dataset.connectionType||'関連キャラ';
@@ -608,7 +614,26 @@ $('dossierContent').addEventListener('focusin',e=>{const button=e.target.closest
 $('dossierContent').addEventListener('focusout',e=>{const button=e.target.closest('.connection-avatar');if(button===activeConnection)hideConnectionTooltip()});
 $('dossierContent').addEventListener('scroll',hideConnectionTooltip,{passive:true});
 window.addEventListener('resize',hideConnectionTooltip);
-$('dossierContent').addEventListener('click',e=>{const rel=e.target.closest('[data-related-id]');if(rel){hideConnectionTooltip();choose(rel.dataset.relatedId,{detail:true,fromWorldId:state.returnWorldId});return}const w=e.target.closest('[data-related-world]');if(w){hideConnectionTooltip();openWorld(w.dataset.relatedWorld)}});
+
+function closeConnectionDetail(){
+ const panel=$('connectionDetailPanel');if(!panel)return;
+ panel.hidden=true;panel.innerHTML='';
+ $$('.connection-avatar[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'));
+}
+function toggleConnectionDetail(rel){
+ const panel=$('connectionDetailPanel');if(!panel)return;
+ const wasOpen=rel.getAttribute('aria-expanded')==='true';closeConnectionDetail();if(wasOpen)return;
+ rel.setAttribute('aria-expanded','true');panel.hidden=false;
+ const note=rel.dataset.connectionDetail;
+ panel.innerHTML=`<div class="connection-detail-head"><div><small>CONNECTION FILE / 関係性</small><strong>${esc(rel.dataset.connectionName)}</strong></div><button type="button" class="connection-detail-close" data-close-connection aria-label="関係性を閉じる">×</button></div><span class="connection-detail-type">${esc(rel.dataset.connectionType||'関連キャラ')}</span>${note?`<p class="connection-detail-note">${esc(note)}</p>`:''}<button type="button" class="connection-detail-go" data-connection-go="${esc(rel.dataset.relatedId)}">プロフィールを見る <b>↗</b></button>`;
+}
+window.addEventListener('resize',()=>{if(!mobileFrame())closeConnectionDetail()});
+$('dossierContent').addEventListener('click',e=>{
+ const rel=e.target.closest('[data-related-id]');if(rel){hideConnectionTooltip();if(mobileFrame()){toggleConnectionDetail(rel);return}choose(rel.dataset.relatedId,{detail:true,fromWorldId:state.returnWorldId});return}
+ if(e.target.closest('[data-close-connection]')){const active=$('dossierContent').querySelector('.connection-avatar[aria-expanded=true]');closeConnectionDetail();active?.focus({preventScroll:true});return}
+ const go=e.target.closest('[data-connection-go]');if(go){closeConnectionDetail();choose(go.dataset.connectionGo,{detail:true,fromWorldId:state.returnWorldId});return}
+ const w=e.target.closest('[data-related-world]');if(w){hideConnectionTooltip();openWorld(w.dataset.relatedWorld)}
+});
 $('pickerStrip').addEventListener('click',e=>{
  const b=e.target.closest('[data-person]');if(!b)return;
  // Keep the active card in place so a second click can produce a native dblclick.
