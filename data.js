@@ -36,6 +36,7 @@
     }finally{clearTimeout(timeout)}
   }
   async function load(){
+    window.CAST_BOOT?.data();
     try{
       // Once configured, never fall back to old GitHub JSON. Old JSON may
       // contain characters subsequently unpublished from Supabase.
@@ -45,6 +46,7 @@
       if(!valid(published))throw new Error('Invalid published data');
     }catch(error){
       console.error('CAST / SIGNAL public content failed:',error);
+      if(window.CAST_BOOT){window.CAST_BOOT.fail();return}
       const report=()=>{
         const notice=document.createElement('div');
         notice.setAttribute('role','alert');
