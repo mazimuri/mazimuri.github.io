@@ -33,13 +33,13 @@ let mobileIntroPlayed=false,mobileLastId=null,mobileMotionExplicit=storedMobileM
 const mobileMotionAllowed=()=>mobileFrame()&&state.animations&&(mobileMotionExplicit||!matchMedia('(prefers-reduced-motion:reduce)').matches);
 function cancelMobileMotion(el){
  if(!el)return;const running=mobileMotionQueue.get(el);if(running){running.cancel();mobileMotionQueue.delete(el)}
- el.classList.remove('mb-motion-fallback-art','mb-motion-fallback-slab','mb-motion-fallback-type','mb-motion-fallback-detail','mb-motion-fallback-switch-slab','mb-motion-fallback-switch-type');
+ el.classList.remove('mb-motion-fallback-art','mb-motion-fallback-slab','mb-motion-fallback-type','mb-motion-fallback-detail','mb-motion-fallback-switch-slab','mb-motion-fallback-switch-type','mb-motion-fallback-boot-slab','mb-motion-fallback-boot-type','mb-motion-fallback-boot-detail');
 }
 function stopMobileScene(){for(const el of [...mobileMotionQueue.keys()])cancelMobileMotion(el);for(const el of stage.querySelectorAll('[class*="mb-motion-fallback-"]'))cancelMobileMotion(el)}
 function stopMobileMotion(){resetMobileArt();stopMobileScene();resetMobilePanelMotion()}
-function playMobileMotion(el,kind,frames,duration,delay=0){
+function playMobileMotion(el,kind,frames,duration,delay=0,easing='cubic-bezier(.16,.82,.22,1)'){
  if(!el)return;cancelMobileMotion(el);if(!mobileMotionAllowed())return;
- const timing={duration,delay,easing:'cubic-bezier(.16,.82,.22,1)',fill:'backwards'};
+ const timing={duration,delay,easing,fill:'backwards'};
  if(typeof el.animate==='function'){try{const a=el.animate(frames,timing);mobileMotionQueue.set(el,a);a.onfinish=()=>{if(mobileMotionQueue.get(el)===a)mobileMotionQueue.delete(el)};return}catch{}}
  void el.offsetWidth;el.classList.add('mb-motion-fallback-'+kind);
 }
@@ -69,7 +69,7 @@ function mobileArtMotion(kind='full'){
   layer.classList.remove('mb-art-primed');
  }));
 }
-function mobileSceneMotion(kind='full',{fixedIntro=false}={}){
+function mobileSceneMotion(kind='full',{fixedIntro=false,bootEntrance=false}={}){
  stopMobileScene();
  if(kind==='none'||!mobileMotionAllowed())return;
  if(kind==='switch'){
@@ -77,9 +77,11 @@ function mobileSceneMotion(kind='full',{fixedIntro=false}={}){
   for(const el of stage.querySelectorAll('.title-stack'))playMobileMotion(el,'switch-type',[{opacity:.25},{opacity:1}],180);
   return;
  }
- playMobileMotion($('mobileSlabMotionLayer'),'slab',[{transform:'translate3d(95px,0,0)',opacity:.45},{transform:'translate3d(0,0,0)',opacity:1}],620);
- for(const el of stage.querySelectorAll('.title-stack,.intro-kicker'))playMobileMotion(el,'type',[{transform:'translate3d(-38px,0,0)',opacity:0},{transform:'translate3d(0,0,0)',opacity:1}],510,35);
- for(const el of stage.querySelectorAll('.mobile-brand-layer,.mobile-quote,.mobile-profile,.mobile-intro')){if(fixedIntro&&el.id==='mobileIntroduction')continue;playMobileMotion(el,'detail',[{opacity:0},{opacity:1}],430,100)}
+ // Let the stationary character read first. Only the public boot uses this slower rhythm.
+ const prefix=bootEntrance?'boot-':'',ease=bootEntrance?'cubic-bezier(.25,.55,.35,1)':undefined;
+ playMobileMotion($('mobileSlabMotionLayer'),prefix+'slab',[{transform:'translate3d(95px,0,0)',opacity:.45},{transform:'translate3d(0,0,0)',opacity:1}],bootEntrance?850:620,0,ease);
+ for(const el of stage.querySelectorAll('.title-stack,.intro-kicker'))playMobileMotion(el,prefix+'type',[{transform:'translate3d(-38px,0,0)',opacity:0},{transform:'translate3d(0,0,0)',opacity:1}],bootEntrance?800:510,bootEntrance?200:35,ease);
+ for(const el of stage.querySelectorAll('.mobile-brand-layer,.mobile-quote,.mobile-profile,.mobile-intro')){if(fixedIntro&&el.id==='mobileIntroduction')continue;playMobileMotion(el,prefix+'detail',[{opacity:0},{opacity:1}],bootEntrance?650:430,bootEntrance?350:100,ease)}
 }
 function setHeroImage(c,kind='none'){
  const img=$('heroArt'),src=c.artwork||'',previous=img.getAttribute('src')||'';
@@ -857,7 +859,7 @@ if(window.CAST_BOOT?.pending){
    if(!select||!state.animations){resetMobileArt();return}
    if(mobileFrame()){
     resetMobileArt();
-    if(mobileMotionAllowed()){mobileSceneMotion('full',{fixedIntro:true});mobileIntroPlayed=true;mobileLastId=cur()?.id}
+    if(mobileMotionAllowed()){mobileSceneMotion('full',{fixedIntro:true,bootEntrance:true});mobileIntroPlayed=true;mobileLastId=cur()?.id}
    }else{
     resetMobileArt();document.body.classList.add('cs-boot-enter');
     setTimeout(()=>document.body.classList.remove('cs-boot-enter'),640);
