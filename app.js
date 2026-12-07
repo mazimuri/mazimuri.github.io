@@ -194,12 +194,13 @@ function fitMobileTitle(){
 window.addEventListener('resize',()=>requestAnimationFrame(fitMobileTitle),{passive:true});
 document.fonts?.ready.then(fitMobileTitle);
 function load({animate=true}={}){
+ document.body.classList.remove('cs-boot-enter');
  if(!state.people.length){showEmpty();return} stage.style.display='';const c=cur();
  const isMobile=mobileFrame();
  const firstMobile=isMobile&&!mobileIntroPlayed&&!state.panel&&!/^#(?:index|worlds?|about)(?:\/|$)/.test(location.hash);
  const mobileKind=isMobile?(firstMobile||(!mobileIntroPlayed&&animate)?'full':animate&&mobileLastId!==c.id?'switch':'none'):'none';
  if(isMobile){if(mobileKind!=='none')mobileIntroPlayed=true;mobileLastId=c.id}
- setHeroImage(c,mobileKind);setTheme(c);
+ setHeroImage(c,window.CAST_BOOT?.pending?'none':mobileKind);setTheme(c);
  setText('heroRoman',c.roman||c.name||'UNKNOWN');setText('heroRoman2',c.surname||'');$('heroRoman2').hidden=!String(c.surname||'').trim();$('heroCopy').classList.toggle('no-surname',!String(c.surname||'').trim());setText('heroJapanese',c.name||'名前未定');
  setText('heroKicker',`CHARACTER FILE ${c.no} / ${String(state.people.length).padStart(3,'0')}`);setText('heroRole',c.roleJa||c.type||'ORIGINAL CHARACTER');
  const species=String(c.species||'').trim(),gender=String(c.gender||'').trim();$('heroCoreData').hidden=!(species||gender);$('heroSpeciesWrap').hidden=!species;$('heroGenderWrap').hidden=!gender;setText('heroSpecies',species);setText('heroGender',gender);
@@ -214,7 +215,7 @@ function load({animate=true}={}){
  const pos={x:0,y:0,zoom:1,...(c.artPosition||{})};$('heroArt').style.setProperty('--art-x',`${Number(pos.x)||0}%`);$('heroArt').style.setProperty('--art-y',`${Number(pos.y)||0}%`);$('heroArt').style.setProperty('--art-zoom',Number(pos.zoom)||1);$('heroArt').alt=c.name+'の立ち絵';const badge={...BADGE_DESKTOP_DEFAULT,...(c.fileBadgePosition||{})},mobileBadge={right:8,top:66,...(c.fileBadgePositionMobile||{})};$('artStamp').style.setProperty('--badge-right',Number(badge.right)+'%');$('artStamp').style.setProperty('--badge-top',Number(badge.top)+'%');$('artStamp').style.setProperty('--badge-mobile-right',Number(mobileBadge.right)+'%');$('artStamp').style.setProperty('--badge-mobile-top',Number(mobileBadge.top)+'%');$('artStamp').innerHTML=`<span class="v7-stamp-original">FILE<br><b>${esc(c.no)}</b></span><span class="v7-stamp-detail" aria-hidden="true"><span class="v7-stamp-corner tl"></span><span class="v7-stamp-corner tr"></span><span class="v7-stamp-corner bl"></span><span class="v7-stamp-corner br"></span><svg class="v10-stamp-arc" viewBox="0 0 160 160" aria-hidden="true" focusable="false"><defs><path id="v10-stamp-arc-path" d="M 32 56 A 59 59 0 0 1 128 56"/></defs><text><textPath href="#v10-stamp-arc-path" startOffset="50%" text-anchor="middle">CAST SIGNAL</textPath></text></svg><span class="v7-stamp-inner"><small>FILE</small><strong>${esc(c.no)}</strong><i></i></span></span>`;
  renderPicker();renderMobileSelection();if(state.panel==='dossier')renderDossier();
  clearTimeout(state.enterTimer);const nonce=++state.enterNonce;stage.classList.remove('is-entering');
- if(isMobile){if(mobileKind!=='none')mobileSceneMotion(mobileKind)}else if(animate&&state.animations){stage.style.setProperty('--par-x','0px');stage.style.setProperty('--par-y','0px');void stage.offsetWidth;stage.classList.add('is-entering');state.enterTimer=setTimeout(()=>{if(state.enterNonce===nonce)stage.classList.remove('is-entering')},1220)}
+ if(isMobile){if(mobileKind!=='none'&&!window.CAST_BOOT?.pending)mobileSceneMotion(mobileKind)}else if(animate&&state.animations){stage.style.setProperty('--par-x','0px');stage.style.setProperty('--par-y','0px');void stage.offsetWidth;stage.classList.add('is-entering');state.enterTimer=setTimeout(()=>{if(state.enterNonce===nonce)stage.classList.remove('is-entering')},1220)}
 }
 function icon(c){return c.icon||c.artwork||''}
 function label(c){return c.playable?'<b class="zeta-badge">zeta</b>':''}
@@ -815,6 +816,31 @@ document.addEventListener('keydown',e=>{
 let frame=0;stage.addEventListener('pointermove',e=>{if(!state.animations||state.panel||e.pointerType==='touch')return;if(frame)return;const r=stage.getBoundingClientRect(),x=((e.clientX-r.left)/r.width-.5)*14,y=((e.clientY-r.top)/r.height-.5)*10;frame=requestAnimationFrame(()=>{stage.style.setProperty('--par-x',x.toFixed(1)+'px');stage.style.setProperty('--par-y',y.toFixed(1)+'px');frame=0})});stage.addEventListener('pointerleave',()=>{stage.style.setProperty('--par-x','0px');stage.style.setProperty('--par-y','0px')});
 window.addEventListener('hashchange',onRoute);window.addEventListener('popstate',onRoute);
 refresh('published');
+// BOOT SEQUENCE: only public initial entry. Normal navigation and admin refreshes are unchanged.
+if(window.CAST_BOOT?.pending){
+ const selected=cur(),select=!state.panel&&Boolean(selected),needsArt=select||state.panel==='dossier';
+ const motion=state.animations;
+ window.CAST_BOOT.ready({
+  image:needsArt?$('heroArt'):null,src:needsArt?(selected?.artwork||''):'',motion,
+  prime(){
+   if(!select||state.panel||!state.animations)return;
+   document.body.classList.add('cs-boot-primed');
+   if(mobileMotionAllowed()&&$('heroArt').naturalWidth)primeMobileArt('full');
+  },
+  enter(){
+   document.body.classList.remove('cs-boot-primed');
+   if(state.panel){resetMobileArt();$(state.panel)?.querySelector('[data-close]')?.focus({preventScroll:true});return}
+   if(!select||!state.animations){resetMobileArt();return}
+   if(mobileFrame()){
+    if(mobileMotionAllowed()){mobileSceneMotion('full');if($('heroArt').naturalWidth)mobileArtMotion('full');mobileIntroPlayed=true;mobileLastId=cur()?.id}
+    else resetMobileArt();
+   }else{
+    resetMobileArt();document.body.classList.add('cs-boot-enter');
+    setTimeout(()=>document.body.classList.remove('cs-boot-enter'),640);
+   }
+  }
+ });
+}
 
 // Image viewer: full image, no crop, next/prev navigation, escape to close.
 function lightboxShow(){
