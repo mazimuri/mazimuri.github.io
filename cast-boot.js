@@ -1,0 +1,43 @@
+
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),el=$('castBoot');
+if(!el)return;
+let status='loading',started=false,watchdog=0;
+const locked=[];
+const prefersMotion=()=>{try{if(matchMedia('(max-width:800px)').matches){const v=localStorage.getItem('cast-signal-mobile-motion');if(v==='on'||v==='off')return v==='on'}}catch{}return !matchMedia('(prefers-reduced-motion: reduce)').matches};
+el.classList.toggle('cb-reduce',!prefersMotion());
+function phase(a,b,c,n){$('cbPhase').textContent=a;$('cbStatus').textContent=b;$('cbSub').textContent=c;$('cbFill').style.width=n+'%'}
+function lock(){for(const node of document.body.children){if(node===el||['SCRIPT','STYLE','NOSCRIPT','LINK'].includes(node.tagName)||node.hasAttribute('inert'))continue;node.setAttribute('inert','');locked.push(node)}}
+function unlock(){for(const node of locked)node.removeAttribute('inert');locked.length=0}
+function fail(message){if(status!=='loading')return;status='failed';clearTimeout(watchdog);el.classList.add('cb-failed');phase('SIGNAL INTERRUPTED','OFFLINE','RETRY REQUIRED',28);$('cbErrorMessage').textContent=message||'キャラクターデータを読み込めませんでした。';$('cbError').hidden=false;$('cbRetry').focus({preventScroll:true})}
+function data(){if(status==='loading')phase('LOADING CAST DATA','ONLINE','ACCESSING FILES',28)}
+function ready({image=null,src='',motion=true,prime=()=>{},enter=()=>{}}={}){
+ if(status!=='loading'||started)return;started=true;
+ function finish(){
+  if(status!=='loading')return;status='exiting';clearTimeout(watchdog);el.classList.toggle('cb-reduce',!motion);el.classList.add('cb-ready');phase('CHARACTER READY','ONLINE','SIGNAL FOUND',100);
+  try{if(motion)prime()}catch(e){console.warn('CAST boot prime:',e);document.body.classList.remove('cs-boot-primed')}
+  let done=false;
+  const reveal=()=>{if(done)return;done=true;status='finished';el.hidden=true;unlock();try{enter()}catch(e){document.body.classList.remove('cs-boot-primed','cs-boot-enter');console.warn('CAST boot entrance:',e)}};
+  el.classList.add('cb-exit');
+  if(!motion){reveal();return}
+  el.addEventListener('transitionend',e=>{if(e.target===el&&e.propertyName==='opacity')reveal()});
+  setTimeout(reveal,220);
+ }
+ if(!image||!src){finish();return}
+ phase('LOADING CHARACTER','RECEIVING','VISUAL DATA',62);
+ let resolved=false;
+ function accept(){if(resolved||status!=='loading')return;if(image.getAttribute('src')!==src)return;resolved=true;cleanup();if(image.naturalWidth)finish();else fail('立ち絵を読み込めませんでした。')}
+ function reject(){if(resolved)return;resolved=true;cleanup();fail('立ち絵を読み込めませんでした。')}
+ function loaded(){if(typeof image.decode==='function'){image.decode().then(accept,()=>{if(image.complete)accept()})}else accept()}
+ function cleanup(){image.removeEventListener('load',loaded);image.removeEventListener('error',reject)}
+ image.addEventListener('load',loaded);image.addEventListener('error',reject);
+ if(image.complete){if(image.naturalWidth)loaded();else reject()}
+ else if(typeof image.decode==='function')image.decode().then(accept,()=>{if(image.complete)accept()});
+}
+$('cbRetry').addEventListener('click',()=>location.reload());
+document.addEventListener('keydown',e=>{if(status==='finished')return;if(status==='failed'&&['Tab','Enter',' '].includes(e.key))return;e.stopImmediatePropagation();if(e.key!=='Tab')e.preventDefault()},true);
+lock();
+watchdog=setTimeout(()=>fail('通信に時間がかかっています。もう一度お試しください。'),20000);
+window.CAST_BOOT={get pending(){return status==='loading'},data,fail,ready};
+})();
