@@ -69,7 +69,7 @@ function mobileArtMotion(kind='full'){
   layer.classList.remove('mb-art-primed');
  }));
 }
-function mobileSceneMotion(kind='full'){
+function mobileSceneMotion(kind='full',{fixedIntro=false}={}){
  stopMobileScene();
  if(kind==='none'||!mobileMotionAllowed())return;
  if(kind==='switch'){
@@ -79,7 +79,7 @@ function mobileSceneMotion(kind='full'){
  }
  playMobileMotion($('mobileSlabMotionLayer'),'slab',[{transform:'translate3d(95px,0,0)',opacity:.45},{transform:'translate3d(0,0,0)',opacity:1}],620);
  for(const el of stage.querySelectorAll('.title-stack,.intro-kicker'))playMobileMotion(el,'type',[{transform:'translate3d(-38px,0,0)',opacity:0},{transform:'translate3d(0,0,0)',opacity:1}],510,35);
- for(const el of stage.querySelectorAll('.mobile-brand-layer,.mobile-quote,.mobile-profile,.mobile-intro'))playMobileMotion(el,'detail',[{opacity:0},{opacity:1}],430,100);
+ for(const el of stage.querySelectorAll('.mobile-brand-layer,.mobile-quote,.mobile-profile,.mobile-intro')){if(fixedIntro&&el.id==='mobileIntroduction')continue;playMobileMotion(el,'detail',[{opacity:0},{opacity:1}],430,100)}
 }
 function setHeroImage(c,kind='none'){
  const img=$('heroArt'),src=c.artwork||'',previous=img.getAttribute('src')||'';
@@ -832,7 +832,7 @@ if(window.CAST_BOOT?.pending){
    if(state.panel){resetMobileArt();$(state.panel)?.querySelector('[data-close]')?.focus({preventScroll:true});return}
    if(!select||!state.animations){resetMobileArt();return}
    if(mobileFrame()){
-    if(mobileMotionAllowed()){mobileSceneMotion('full');if($('heroArt').naturalWidth)mobileArtMotion('full');mobileIntroPlayed=true;mobileLastId=cur()?.id}
+    if(mobileMotionAllowed()){mobileSceneMotion('full',{fixedIntro:true});if($('heroArt').naturalWidth)mobileArtMotion('full');mobileIntroPlayed=true;mobileLastId=cur()?.id}
     else resetMobileArt();
    }else{
     resetMobileArt();document.body.classList.add('cs-boot-enter');
