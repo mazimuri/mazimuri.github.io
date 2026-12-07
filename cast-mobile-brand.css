@@ -125,3 +125,15 @@
  body.mb-motion-opt-in:not(.no-motion) #hero.hero .mb-motion-fallback-switch-slab{animation-duration:.35s!important}
  body.mb-motion-opt-in:not(.no-motion) #hero.hero .mb-motion-fallback-switch-type{animation-duration:.18s!important}
 }
+
+/* V1.0.4 — public mobile BOOT entrance only. Match Web Animations timing
+   when a browser needs the CSS fallback; keep artwork and intro stationary. */
+@media(max-width:800px){
+ #hero.hero .mb-motion-fallback-boot-slab{animation:mb-slab-v2 .85s cubic-bezier(.25,.55,.35,1) both!important}
+ #hero.hero .mb-motion-fallback-boot-type{animation:mb-type-v2 .8s cubic-bezier(.25,.55,.35,1) .2s both!important}
+ #hero.hero .mb-motion-fallback-boot-detail{animation:mb-details .65s cubic-bezier(.25,.55,.35,1) .35s both!important}
+ body.no-motion #hero.hero [class*="mb-motion-fallback-boot-"]{animation:none!important}
+}
+@media(max-width:800px) and (prefers-reduced-motion:reduce){
+ body:not(.mb-motion-opt-in) #hero.hero [class*="mb-motion-fallback-boot-"]{animation:none!important}
+}
