@@ -4,6 +4,7 @@
 const $=id=>document.getElementById(id),el=$('castBoot');
 if(!el)return;
 let status='loading',started=false,watchdog=0;
+const bootStarted=performance.now(),MIN_BOOT_MS=1000,PORTRAIT_WAIT_MS=2500;
 const locked=[];
 const prefersMotion=()=>{try{if(matchMedia('(max-width:800px)').matches){const v=localStorage.getItem('cast-signal-mobile-motion');if(v==='on'||v==='off')return v==='on'}}catch{}return !matchMedia('(prefers-reduced-motion: reduce)').matches};
 el.classList.toggle('cb-reduce',!prefersMotion());
@@ -12,10 +13,31 @@ function lock(){for(const node of document.body.children){if(node===el||['SCRIPT
 function unlock(){for(const node of locked)node.removeAttribute('inert');locked.length=0}
 function fail(message){if(status!=='loading')return;status='failed';clearTimeout(watchdog);el.classList.add('cb-failed');phase('SIGNAL INTERRUPTED','OFFLINE','RETRY REQUIRED',28);$('cbErrorMessage').textContent=message||'キャラクターデータを読み込めませんでした。';$('cbError').hidden=false;$('cbRetry').focus({preventScroll:true})}
 function data(){if(status==='loading')phase('LOADING CAST DATA','ONLINE','ACCESSING FILES',28)}
-function ready({image=null,src='',motion=true,prime=()=>{},enter=()=>{}}={}){
+function ready({image=null,src='',motion=true,prepare=null,prime=()=>{},enter=()=>{}}={}){
  if(status!=='loading'||started)return;started=true;
+ let artReady=false,extrasReady=!prepare,holding=false;
  function finish(){
-  if(status!=='loading')return;status='exiting';clearTimeout(watchdog);el.classList.toggle('cb-reduce',!motion);el.classList.add('cb-ready');phase('CHARACTER READY','ONLINE','SIGNAL FOUND',100);
+  artReady=true;
+  if(!extrasReady&&status==='loading')phase('LOADING CAST ICONS','RECEIVING','CAST PORTRAITS',82);
+  maybeExit();
+ }
+ function maybeExit(){
+  if(status!=='loading'||!artReady||!extrasReady||holding)return;
+  holding=true;clearTimeout(watchdog);
+  el.classList.toggle('cb-reduce',!motion);el.classList.add('cb-ready');phase('CHARACTER READY','ONLINE','SIGNAL FOUND',100);
+  const remaining=Math.max(0,MIN_BOOT_MS-(performance.now()-bootStarted));
+  if(remaining>0)setTimeout(beginExit,remaining);else beginExit();
+ }
+ if(prepare){
+  let limit;
+  // Never turn a failed/slow thumbnail into a blocking site error.
+  const bounded=new Promise(resolve=>{limit=setTimeout(resolve,PORTRAIT_WAIT_MS)});
+  Promise.race([Promise.resolve().then(prepare),bounded]).catch(()=>{}).then(()=>{
+   clearTimeout(limit);extrasReady=true;maybeExit();
+  });
+ }
+ function beginExit(){
+  if(status!=='loading')return;status='exiting';
   try{if(motion)prime()}catch(e){console.warn('CAST boot prime:',e);document.body.classList.remove('cs-boot-primed')}
   let done=false;
   const reveal=()=>{if(done)return;done=true;status='finished';el.hidden=true;unlock();try{enter()}catch(e){document.body.classList.remove('cs-boot-primed','cs-boot-enter');console.warn('CAST boot entrance:',e)}};
