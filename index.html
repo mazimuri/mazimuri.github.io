@@ -17,9 +17,12 @@
 <link rel="stylesheet" href="cast-navigation-current.css?v=18.0.8">
 <link rel="stylesheet" href="cast-layout-current.css?v=1.0.1">
 <link rel="stylesheet" href="cast-mobile-brand.css?v=1.0.3">
+<style>#castBoot{position:fixed;inset:0;z-index:2147483646;background:#101416;color:#e9ede7;display:grid;place-items:center}#castBoot[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="cast-boot.css?v=1.0.0">
+<script defer src="cast-boot.js?v=1.0.0" onerror="document.getElementById('castBoot').hidden=true"></script>
 <script defer="" src="cloud-config.js"></script>
-<script defer="" src="data.js?v=5.9.11"></script>
-<script defer="" src="app.js?v=15.4.15"></script>
+<script defer="" src="data.js?v=5.9.12"></script>
+<script defer="" src="app.js?v=15.4.16"></script>
 <script defer src="cast-analytics.js?v=1.0.0"></script>
 <script defer src="cast-side-rail.js?v=18.0.1"></script>
 <script defer src="cast-layout-current.js?v=1.0.1"></script>
@@ -30,6 +33,11 @@
 <script defer src="cast-sound.js?v=1.3.3"></script>
 </head>
 <body>
+<div id="castBoot" role="region" aria-label="CAST // SIGNAL 起動中">
+ <div class="cb-grid" aria-hidden="true"></div><div class="cb-frame" aria-hidden="true"><i class="cb-corner cb-tl"></i><i class="cb-corner cb-tr"></i><i class="cb-corner cb-bl"></i><i class="cb-corner cb-br"></i><div class="cb-meta">C/S — INITIALIZATION</div><div class="cb-meta cb-right"><i class="cb-led"></i><span id="cbStatus">CONNECTING</span></div><div class="cb-meta cb-bottom">PERSONNEL DATA ACCESS</div><div class="cb-meta cb-right cb-bottom">© CAST / SIGNAL</div></div>
+ <div class="cb-core"><div class="cb-archive">ORIGINAL CHARACTER ARCHIVE</div><div class="cb-brand"><span class="cb-symbol" aria-hidden="true"><b></b><b></b><b></b><b></b></span>CAST <i>//</i> SIGNAL</div><div class="cb-loading" aria-hidden="true"><div class="cb-bar"><div class="cb-fill" id="cbFill"></div><div class="cb-scan"></div></div><span class="cb-slashes">////</span></div><div class="cb-readout" role="status"><span id="cbPhase">ESTABLISHING SIGNAL</span><span id="cbSub">PLEASE WAIT</span></div><div class="cb-error" id="cbError" hidden><span id="cbErrorMessage">キャラクターデータを読み込めませんでした。</span><br><button id="cbRetry" type="button">RETRY / 再試行 ↗</button></div></div>
+</div>
+<noscript><p style="position:fixed;z-index:2147483647;inset:0;margin:0;padding:40px;background:#101416;color:white">CAST // SIGNAL を表示するには JavaScript を有効にしてください。</p></noscript>
 <div aria-hidden="true" class="scanline"></div>
 <header class="topbar">
 <a aria-label="キャラクター選択画面に戻る" class="brand" href="#char/orphe" id="brandHome">
