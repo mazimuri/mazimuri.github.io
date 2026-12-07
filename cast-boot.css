@@ -54,7 +54,7 @@
  body.cs-boot-enter #v5Rail{animation:cb-ui-right .52s cubic-bezier(.16,.82,.22,1) 70ms both!important}
 }
 @media(max-width:800px){
- body.cs-boot-primed #hero :is(.title-stack,.intro-kicker,.mobile-brand-layer,.mobile-quote,.mobile-profile,.mobile-intro){opacity:0!important}
+ body.cs-boot-primed #hero :is(.title-stack,.intro-kicker,.mobile-brand-layer,.mobile-quote,.mobile-profile){opacity:0!important}
  body.cs-boot-primed #mobileSlabMotionLayer{opacity:.45!important}
 }
 @keyframes cb-ui-left{0%{opacity:0;translate:clamp(-360px,-20vw,-90px) 0}75%{opacity:1;translate:5px 0}100%{opacity:1;translate:0 0}}
