@@ -848,15 +848,16 @@ if(window.CAST_BOOT?.pending){
   prime(){
    if(!select||state.panel||!state.animations)return;
    document.body.classList.add('cs-boot-primed');
-   if(mobileMotionAllowed()&&$('heroArt').naturalWidth)primeMobileArt('full');
+   // Boot already awaits the decoded artwork; keep it at its final position.
+   if(mobileFrame())resetMobileArt();
   },
   enter(){
    document.body.classList.remove('cs-boot-primed');
    if(state.panel){resetMobileArt();$(state.panel)?.querySelector('[data-close]')?.focus({preventScroll:true});return}
    if(!select||!state.animations){resetMobileArt();return}
    if(mobileFrame()){
-    if(mobileMotionAllowed()){mobileSceneMotion('full',{fixedIntro:true});if($('heroArt').naturalWidth)mobileArtMotion('full');mobileIntroPlayed=true;mobileLastId=cur()?.id}
-    else resetMobileArt();
+    resetMobileArt();
+    if(mobileMotionAllowed()){mobileSceneMotion('full',{fixedIntro:true});mobileIntroPlayed=true;mobileLastId=cur()?.id}
    }else{
     resetMobileArt();document.body.classList.add('cs-boot-enter');
     setTimeout(()=>document.body.classList.remove('cs-boot-enter'),640);
