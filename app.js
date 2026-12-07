@@ -176,10 +176,32 @@ function renderMobileSelection(){
  if(!c||!track)return;
  track.innerHTML=state.people.map(p=>`<button type="button" class="mobile-portrait" role="tab" data-mobile-person="${esc(p.id)}" aria-selected="${p.id===c.id}" style="--portrait-accent:${esc(p.colors.accent)}" aria-label="${esc(p.name)}を選ぶ" title="${esc(p.name)}"><span><img src="${esc(icon(p))}" alt="" loading="lazy" decoding="async" style="${cropStyle(p,'mobile')}" class="cast-icon ${p.icon?'has-face':''}" data-crop-render></span></button>`).join('');
  setText('mobilePickerCount',String(state.index+1).padStart(2,'0')+' / '+String(state.people.length).padStart(2,'0'));
- requestAnimationFrame(()=>{const chosen=track.querySelector('[aria-selected="true"]');if(!chosen)return;
+ requestAnimationFrame(positionMobileSelection);
+}
+function positionMobileSelection(){
+ const track=$('mobilePortraitTrack'),viewport=$('mobilePortraitViewport'),chosen=track?.querySelector('[aria-selected="true"]');if(!chosen||!viewport?.clientWidth)return;
  const a=chosen.getBoundingClientRect(),v=viewport.getBoundingClientRect(),destination=viewport.scrollLeft+a.left-v.left+a.width/2-v.width/2;
  viewport.scrollTo({left:Math.max(0,destination),behavior:'instant'});
- });
+}
+// Only the portraits actually visible on first SELECT join boot readiness.
+// Keep offscreen portraits lazy, including future larger casts.
+function prepareBootMobilePortraits(){
+ if(!mobileFrame()||state.panel)return Promise.resolve();
+ const track=$('mobilePortraitTrack'),viewport=$('mobilePortraitViewport');
+ if(!track||!viewport?.clientWidth)return Promise.resolve();
+ positionMobileSelection();
+ const v=viewport.getBoundingClientRect();
+ const images=[...track.querySelectorAll('.mobile-portrait')].filter(button=>{
+  const rect=button.getBoundingClientRect();return rect.width>0&&rect.right>v.left&&rect.left<v.right;
+ }).map(button=>button.querySelector('img')).filter(img=>img?.getAttribute('src'));
+ return Promise.all(images.map(img=>new Promise(resolve=>{
+  let settled=false;
+  function done(){if(settled)return;settled=true;img.removeEventListener('load',loaded);img.removeEventListener('error',done);resolve()}
+  function loaded(){if(typeof img.decode==='function')img.decode().then(done,done);else done()}
+  img.addEventListener('load',loaded,{once:true});img.addEventListener('error',done,{once:true});
+  img.loading='eager';
+  if(img.complete){if(img.naturalWidth)loaded();else done()}
+ })));
 }
 function showEmpty(){stage.style.display='none';$('pickerStrip').innerHTML='<p class="empty">公開中のキャラクターはまだいません。</p>'}
 function fitMobileTitle(){
@@ -822,6 +844,7 @@ if(window.CAST_BOOT?.pending){
  const motion=state.animations;
  window.CAST_BOOT.ready({
   image:needsArt?$('heroArt'):null,src:needsArt?(selected?.artwork||''):'',motion,
+  prepare:select&&mobileFrame()?prepareBootMobilePortraits:null,
   prime(){
    if(!select||state.panel||!state.animations)return;
    document.body.classList.add('cs-boot-primed');
