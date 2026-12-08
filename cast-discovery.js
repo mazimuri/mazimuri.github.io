@@ -4,7 +4,7 @@
 'use strict';
 const KEY='cast-signal-discovery-v1';
 function read(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return {visited:v?.visited===true,noticed:v?.noticed===true,seen:new Set(Array.isArray(v?.seen)?v.seen.filter(x=>typeof x==='string'):[]),last:typeof v?.last==='string'?v.last:''}}catch{return {visited:false,noticed:false,seen:new Set(),last:''}}}
-let log=read(),context=null,opened=false,active=false,observer=null,scheduled=0;
+let log=read(),context=null,opened=false,active=false;
 const $=id=>document.getElementById(id),root=$('rsDesktop'),slot=$('rsMobileSlot'),toggle=$('rsMobileToggle');
 if(!root||!slot||!toggle)return;
 const valid=()=>context?.get()?.mode==='published';
@@ -56,19 +56,8 @@ function draw(){
   const hint=panel.querySelector('[data-rs-result]');hint.textContent=remaining?'未発見のキャラを優先します':total?'全キャラからランダムに表示':'';
  }
 }
-function layout(){
- if(!active||matchMedia('(max-width:800px)').matches||root.hidden)return;
- const hero=$('hero'),copy=$('heroCopy');if(!hero||!copy)return;
- const hr=hero.getBoundingClientRect(),cr=copy.getBoundingClientRect(),cta=$('openDetail')?.getBoundingClientRect();
- const used=Math.max(cr.bottom,cta?.bottom||0)-hr.top,available=hr.height-used-16;
- const panel=$('rsDesktopPanel');
- root.classList.remove('rs-compact');
- const fullHeight=panel.offsetHeight;
- if(available<fullHeight+8)root.classList.add('rs-compact');
- const bottom=Math.max(8,Math.min(hr.height*.05,available-panel.offsetHeight));
- root.style.setProperty('--rs-bottom',Math.round(bottom)+'px');
-}
-function schedule(){if(scheduled)return;scheduled=requestAnimationFrame(()=>{scheduled=0;layout()})}
+// Side module geometry is determined only by CSS viewport constraints.
+function layout(){root.classList.remove('rs-compact');root.style.removeProperty('--rs-bottom')}
 function sync(){
  const c=ctx(),show=active&&valid()&&c.people.length>0&&!c.panel;
  root.hidden=!show;toggle.hidden=!show;
@@ -81,14 +70,13 @@ function sync(){
  slot.classList.toggle('rs-open',opened&&show);
  for(const b of [$('rsDesktopToggle'),toggle]){b.setAttribute('aria-expanded',String(opened&&show));b.classList.toggle('rs-attention',!log.noticed);b.setAttribute('aria-label',opened?'探索モジュールを閉じる':'ランダムキャラクター探索を開く')}
  $('rsMobileLabel').textContent=opened?'BACK / INTRO':'RANDOM SIGNAL';$('rsHint').hidden=log.noticed||opened||!show;
- draw();schedule();
+ draw();layout();
 }
 function setOpen(value){if(!active||!valid()||ctx().panel)return;opened=Boolean(value);if(opened&&!log.noticed){log.noticed=true;save()}sync()}
 function random(){const c=ctx();if(!active||!valid()||c.panel||!opened)return;const chosen=pick(c.people,c.current?.id);if(chosen)context.select(chosen.id)}
 function init(config){context=config;for(const b of [$('rsDesktopToggle'),toggle,$('rsHint')])b.addEventListener('click',()=>{setOpen(!opened);if(b.id==='rsHint')$('rsDesktopToggle').focus({preventScroll:true})});for(const b of document.querySelectorAll('[data-rs-random]'))b.addEventListener('click',random);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened&&!ctx().panel&&active&&!root.hidden){setOpen(false);(matchMedia('(max-width:800px)').matches?toggle:$('rsDesktopToggle')).focus({preventScroll:true});e.preventDefault();e.stopImmediatePropagation()}},true);
- window.addEventListener('resize',schedule);window.addEventListener('storage',e=>{if(e.key===KEY){merge();sync()}});
- if(typeof ResizeObserver==='function'){observer=new ResizeObserver(schedule);observer.observe($('hero'));observer.observe($('heroCopy'))}
+ window.addEventListener('storage',e=>{if(e.key===KEY){merge();sync()}});
 }
 function activate(){active=true;visit();sync()}
 window.CAST_DISCOVERY={init,initial,activate,record,sync,layout};
