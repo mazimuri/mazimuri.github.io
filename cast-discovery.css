@@ -5,16 +5,19 @@
 #rsDesktop *,#rsMobileToggle *,#rsMobileSlot *{box-sizing:border-box}
 #rsDesktop{position:absolute;z-index:18;left:0;bottom:var(--rs-bottom,5%);width:clamp(346px,22.2vw,568px);--rs-tab:clamp(33px,2.18vw,56px);color:var(--rs-text);transform:translateX(-100%);transition:transform .39s cubic-bezier(.22,.78,.23,1);pointer-events:none}
 #rsDesktop.rs-open{transform:none}
-#rsDesktopPanel{visibility:hidden;transition:visibility .39s;pointer-events:none;border:1px solid var(--rs-line);border-left:0;border-top:3px solid var(--rs-acid);box-shadow:0 5px 0 #080d0e70;position:relative;padding:clamp(10px,.78vw,20px);background:var(--rs-bg)}
+/* One silhouette shadow, separate from text rendering and tab clipping. */
+#rsDesktop::before{content:'';position:absolute;z-index:-1;top:5px;left:0;width:calc(100% + var(--rs-tab));height:100%;background:#080d0e70;clip-path:polygon(0 0,calc(100% - var(--rs-tab)*.25) 0,100% 9%,100% 91%,calc(100% - var(--rs-tab)*.25) 100%,0 100%);pointer-events:none}
+#rsDesktopPanel{visibility:hidden;transition:visibility .39s;pointer-events:none;border:1px solid var(--rs-line);border-left:0;border-top:3px solid var(--rs-acid);box-shadow:none;position:relative;padding:clamp(10px,.78vw,20px);background:var(--rs-bg)}
 #rsDesktop.rs-open #rsDesktopPanel{visibility:visible;pointer-events:auto}
 #rsDesktopPanel::before{content:'';position:absolute;right:0;top:0;width:17px;height:17px;background:linear-gradient(135deg,transparent 47%,#64766b 48%,#64766b 52%,#101719 53%);pointer-events:none}
-#rsDesktopToggle{position:absolute;z-index:1;isolation:isolate;top:0;left:100%;width:var(--rs-tab);height:100%;min-height:0;--rs-tab-bg:#1d292b;--rs-tab-border:#657567;background:none;color:var(--rs-acid);border:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:4px 0;cursor:pointer;pointer-events:auto;transition:color .16s}
+#rsDesktopToggle{position:absolute;z-index:1;isolation:isolate;top:0;left:100%;width:var(--rs-tab);height:100%;min-height:0;--rs-tab-bg:#1d292b;--rs-tab-border:#657567;background:none;color:var(--rs-acid);border:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;padding:2px 0;cursor:pointer;pointer-events:auto;transition:color .16s}
 #rsDesktopToggle::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--rs-tab-bg);border:1px solid var(--rs-tab-border);border-left:0;clip-path:polygon(0 0,75% 0,100% 9%,100% 91%,75% 100%,0 100%);transition:background .16s,border-color .16s}
 #rsDesktopToggle[aria-expanded=true]{--rs-tab-bg:var(--rs-acid);--rs-tab-border:var(--rs-acid);color:#172124}
-#rsDesktopToggle svg{width:clamp(14px,.94vw,24px);height:clamp(14px,.94vw,24px)}
-#rsDesktopToggle .rs-vertical{writing-mode:vertical-rl;text-orientation:sideways;font:700 10px/1 Consolas,'Liberation Mono',monospace;letter-spacing:0;white-space:nowrap;flex:none}
+#rsDesktopToggle svg{width:clamp(14px,.94vw,24px);height:clamp(14px,.94vw,24px);flex:none}
+#rsDesktopToggle .rs-lamp{display:none}
+#rsDesktopToggle .rs-vertical{writing-mode:vertical-rl;text-orientation:sideways;font:700 10px/1.1 Arial,'Helvetica Neue',sans-serif;letter-spacing:.35px;white-space:normal;flex:0 1 auto;min-height:0;text-align:center}
 @media(min-width:2200px){#rsDesktopToggle .rs-vertical{font-size:12px}}
-#rsDesktopToggle .rs-chevron{font:900 15px/1 monospace}
+#rsDesktopToggle .rs-chevron{font:900 15px/1 monospace;flex:none}
 #rsDesktopToggle[aria-expanded=true] .rs-chevron{transform:rotate(180deg)}
 .rs-lamp{display:inline-block;width:6px;height:6px;flex:none;background:currentColor}
 .rs-attention .rs-lamp{animation:rs-beacon 1.6s ease-in-out infinite;box-shadow:0 0 8px currentColor}
@@ -56,8 +59,8 @@
 #rsDesktop.rs-compact .rs-heading{display:none}
 #rsDesktop.rs-compact .rs-numbers{font-size:25px}
 #rsDesktop.rs-compact #rsDesktopToggle .rs-chevron,#rsDesktop.rs-compact #rsDesktopToggle svg{display:none}
-#rsDesktop.rs-compact #rsDesktopToggle{padding:3px 0;gap:2px}
-#rsDesktop.rs-compact #rsDesktopToggle .rs-vertical{font:800 9px/1 Arial,sans-serif;letter-spacing:-.025em}
+#rsDesktop.rs-compact #rsDesktopToggle{padding:1px 0;gap:0}
+#rsDesktop.rs-compact #rsDesktopToggle .rs-vertical{font:700 9px/1.1 Arial,'Helvetica Neue',sans-serif;letter-spacing:.15px;max-height:100%}
 #rsDesktop button:focus-visible,#rsMobileToggle:focus-visible,#rsMobilePanel button:focus-visible{outline:2px solid white;outline-offset:-3px}
 #rsMobileToggle,#rsMobilePanel{display:none}
 @media(max-width:800px){
