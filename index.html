@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="cast-side-rail.css?v=16.1.2">
 <link rel="stylesheet" href="cast-view-adjustments.css?v=15.6.2">
 <link rel="stylesheet" href="cast-rail-current.css?v=18.0.1">
-<link rel="stylesheet" href="cast-allcast-current.css?v=2.0.5">
+<link rel="stylesheet" href="cast-allcast-current.css?v=2.1.0">
 <link rel="stylesheet" href="cast-worlds-current.css?v=1.0.16">
 <link rel="stylesheet" href="cast-navigation-current.css?v=18.0.8">
 <link rel="stylesheet" href="cast-layout-current.css?v=1.0.1">
@@ -24,7 +24,7 @@
 <script defer="" src="data.js?v=5.9.12"></script>
 <link rel="stylesheet" href="cast-discovery.css?v=1.0.5">
 <script defer src="cast-discovery.js?v=1.1.0"></script>
-<script defer="" src="app.js?v=15.4.22"></script>
+<script defer="" src="app.js?v=15.4.23"></script>
 <script defer src="cast-analytics.js?v=1.0.0"></script>
 <script defer src="cast-side-rail.js?v=18.0.1"></script>
 <script defer src="cast-layout-current.js?v=1.0.1"></script>
@@ -184,10 +184,10 @@
 <aside aria-hidden="true" aria-label="キャラクター一覧" aria-modal="true" class="directory" id="directory" role="dialog">
 <div class="directory-head"><span class="mono">// COMPLETE DATABASE</span><button class="panel-close" data-close="" type="button">CLOSE INDEX ×</button></div>
 <div class="directory-content cast-directory-content">
-<div class="directory-fixed" id="directoryFixed"><button class="mobile-filter-toggle" type="button" id="mobileFilterToggle" aria-expanded="false" aria-controls="mobileFilters">⌕ SEARCH / FILTER <span>＋</span></button>
+<div class="directory-fixed" id="directoryFixed"><button class="mobile-filter-toggle" type="button" id="mobileFilterToggle" aria-expanded="false" aria-controls="mobileFilters">⌕ SEARCH / FILTER <span class="directory-filter-summary" id="directoryFilterSummary" aria-hidden="true"></span><span class="directory-filter-plus" aria-hidden="true">＋</span></button>
 <div class="directory-heading-row"><div><span class="directory-kicker mono">02 / CHARACTER IDENTIFICATION SYSTEM</span><h2>ALL <i>CHARACTERS</i><span>.</span></h2><p class="directory-deck-subtitle">LOOK UP A SIGNAL — FIND A CHARACTER / ACCESS THEIR FILE</p></div><span class="directory-fixed-note mono">SCROLL THE CAST / KEEP YOUR FILTERS</span></div>
-<div class="directory-control" id="mobileFilters"><label class="directory-search-label"><span class="mono">SEARCH /</span><input autocomplete="off" id="search" placeholder="キャラ名・作品・タグで検索" type="search"/></label><div aria-label="キャラクター表示範囲" class="directory-filters" role="group"><button aria-pressed="true" data-filter="all" type="button">すべて</button><button aria-pressed="false" data-filter="playable" type="button">zetaで遊べる</button><button aria-pressed="false" data-filter="showcase" title="zetaで遊ぶリンクがないキャラクター" type="button">紹介のみ</button></div></div>
-<div class="directory-subtools"><div aria-live="polite" class="directory-count mono" id="directoryCount" role="status">03 FILES MATCH</div><div aria-label="一覧の表示切り替え" class="directory-view" role="group"><span class="mono">VIEW MODE /</span><button aria-pressed="true" data-directory-view="gallery" type="button">▦ GALLERY</button><button aria-pressed="false" data-directory-view="detail" type="button">≡ DETAIL</button></div></div>
+<div class="directory-control" id="mobileFilters"><label class="directory-search-label"><span class="mono">SEARCH /</span><input autocomplete="off" id="search" placeholder="キャラ名・作品・タグで検索" type="search"/></label><div aria-label="キャラクター表示範囲" class="directory-filters" role="group"><button aria-pressed="true" data-filter="all" type="button">すべて</button><button aria-pressed="false" data-filter="playable" type="button">zetaで遊べる</button><button aria-pressed="false" data-filter="showcase" title="zetaで遊ぶリンクがないキャラクター" type="button">紹介のみ</button><button class="directory-new-only" type="button" id="directoryNewOnly" aria-pressed="false" aria-label="NEWバッジ付きのキャラクターのみ表示" title="NEWバッジ付きのキャラクターのみ表示">NEW ONLY</button></div></div>
+<div class="directory-subtools"><div aria-live="polite" class="directory-count mono" id="directoryCount" role="status">03 FILES MATCH</div><div class="directory-sort"><label class="mono" for="directorySort">SORT /</label><select id="directorySort" aria-label="キャラクターの並び替え"><option value="registered">登録順</option><option value="newest">新着順 ↓</option></select></div><div aria-label="一覧の表示切り替え" class="directory-view" role="group"><span class="mono">VIEW MODE /</span><button aria-pressed="true" data-directory-view="gallery" type="button">▦ GALLERY</button><button aria-pressed="false" data-directory-view="detail" type="button">≡ DETAIL</button></div></div>
 </div><div class="allcast-roster-shell is-gallery" id="allcastRosterShell">
 <div class="allcast-deck-top mono" aria-hidden="true"><span><b>////</b> CAST FILE DECK / ACCESS RECORDS</span><span id="allcastDeckTotal">CHARACTER FILES</span><span><i class="deck-led"></i>SYSTEM READY</span></div>
 <div aria-label="検索結果・キャラクター一覧" class="directory-items directory-gallery" id="directoryItems" role="region" tabindex="0"></div>
