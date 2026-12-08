@@ -26,10 +26,29 @@ function selectInitialCast(people,site,visited,last,seen,random=Math.random){
 }
 function initial(people,site={}){merge();return selectInitialCast(people,site,log.visited,log.last,log.seen)}
 function visit(){if(!valid()||!ctx().people.length)return;if(!log.visited){log.visited=true;save()}}
-function record(id){const c=ctx();if(!active||!valid()||c.panel||c.current?.id!==id||!id)return;const changed=!log.seen.has(id)||log.last!==id||!log.visited;log.seen.add(id);log.last=id;log.visited=true;if(changed)save();draw()}
+function record(id){
+ const c=ctx();if(!active||!valid()||c.panel||c.current?.id!==id||!id)return;
+ merge();const fresh=!log.seen.has(id),changed=fresh||log.last!==id||!log.visited;
+ log.seen.add(id);log.last=id;log.visited=true;if(changed)save();draw();
+ if(fresh&&c.people.length&&c.people.every(p=>log.seen.has(p.id)))celebrate(c.people.length)
+}
+let fxTimer=0,fxNode=null;
+function celebrate(total){
+ try{
+  if(fxNode){clearTimeout(fxTimer);fxNode.remove()}
+  const fx=document.createElement('div');fx.className='rs-completion-fx';
+  fx.setAttribute('role','status');fx.setAttribute('aria-live','polite');
+  fx.innerHTML='<div class="rs-completion-scan" aria-hidden="true"></div><div class="rs-completion-banner"><div class="rs-completion-kicker"><span>//// ARCHIVE COMPLETION</span><b>100%</b></div><h2>ALL SIGNALS<br>DISCOVERED.</h2><div class="rs-completion-foot"><span>すべてのシグナルを発見しました。</span><b>'+String(total).padStart(2,'0')+' / '+String(total).padStart(2,'0')+'</b></div></div>';
+  document.body.append(fx);fxNode=fx;fxTimer=setTimeout(()=>{fx.remove();if(fxNode===fx)fxNode=null},2800);
+  window.dispatchEvent(new CustomEvent('cast-discovery-complete',{detail:{total}}))
+ }catch(e){console.warn('Discovery completion effect unavailable',e)}
+}
 function draw(){
  const c=ctx(),total=c.people.length,seen=c.people.filter(p=>log.seen.has(p.id)).length,remaining=total-seen,percent=total?Math.floor(seen/total*100):0;
+ const complete=total>0&&remaining===0;
  for(const panel of document.querySelectorAll('[data-rs-panel]')){
+  const was=panel.classList.contains('rs-complete');panel.classList.toggle('rs-complete',complete);
+  if(was!==complete){const head=panel.querySelector('.rs-head span:last-child'),title=panel.querySelector('.rs-heading');if(head)head.textContent=complete?'◆ COMPLETE':'● ACTIVE';if(title)title.innerHTML=complete?'ARCHIVE <i>COMPLETE.</i>':'SIGNAL <i>DETECTED.</i>'}
   panel.querySelector('[data-rs-count]').textContent=String(seen).padStart(2,'0');panel.querySelector('[data-rs-total]').textContent='/ '+String(total).padStart(2,'0');panel.querySelector('[data-rs-percent]').textContent=percent+'%';panel.querySelector('[data-rs-remain]').textContent=remaining?'未発見のキャラ：'+remaining+'人':total?'全キャラクター発見済み！':'公開キャラなし';
   const bar=panel.querySelector('[data-rs-bar]');bar.style.setProperty('--rs-progress',percent+'%');
   panel.querySelector('[data-rs-random]').disabled=total<2;
