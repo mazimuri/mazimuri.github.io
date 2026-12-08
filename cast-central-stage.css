@@ -54,6 +54,7 @@
  #rsDesktopPanel .rs-random small{font-size:clamp(8px,.59vw,15px);line-height:1.2;margin-top:clamp(3px,.3vw,7px)}
  #rsDesktopPanel .rs-random>svg{position:absolute;top:clamp(5px,.42vw,11px);right:clamp(5px,.50vw,13px);width:clamp(14px,.9vw,23px);height:clamp(14px,.9vw,23px)}
  #rsDesktopPanel .rs-random::before{width:clamp(22px,1.5vw,38px)}
+ #rsDesktopPanel .rs-random:not(:disabled):is(:hover,:focus-visible)>svg{color:var(--rs-acid)}
  #rsDesktopPanel .rs-result{font-size:clamp(8px,.59vw,15px);line-height:1.2;text-align:center;color:#a5baaa;white-space:normal;overflow:hidden;align-self:center}
  #rsDesktopToggle::before,#rsDesktopToggle>.rs-outline{clip-path:polygon(0 0,72% 0,100% 4%,100% 96%,72% 100%,0 100%)}
  #rsDesktopToggle .rs-label-full{display:inline}
