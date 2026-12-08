@@ -46,11 +46,27 @@
  #rsDesktopToggle:hover{--rs-tab-bg:#f8ffe0;--rs-tab-border:#f8ffe0;color:#101717}
  #rsDesktopToggle:hover .rs-chevron{translate:2px 0}
  #rsDesktopToggle[aria-expanded=true]:hover .rs-chevron{translate:-2px 0}
- .rs-random:not(:disabled):hover{background:#fff;border-color:#fff;color:#101717;box-shadow:inset 3px 0 0 #101717}
- .rs-random:not(:disabled):hover .rs-arrow{translate:2px -2px}
+ #rsMobilePanel .rs-random:not(:disabled):hover{background:#fff;border-color:#fff;color:#101717;box-shadow:inset 3px 0 0 #101717}
+ #rsMobilePanel .rs-random:not(:disabled):hover .rs-arrow{translate:2px -2px}
 }
 #rsDesktopToggle .rs-chevron,.rs-random .rs-arrow{transition:translate .16s ease}
-.rs-random:focus-visible:not(:disabled){background:#fff;color:#101717;box-shadow:inset 3px 0 0 #101717}
+#rsMobilePanel .rs-random:focus-visible:not(:disabled){background:#fff;color:#101717;box-shadow:inset 3px 0 0 #101717}
+/* C-01 / ACTION DOCK — desktop only, preserve the yellow button silhouette. */
+#rsDesktopPanel .rs-random{position:relative;isolation:isolate;overflow:hidden}
+#rsDesktopPanel .rs-random::before{content:'';position:absolute;inset:0 0 0 auto;width:calc(clamp(12px,.78vw,20px) + 12px);background:#101717;clip-path:polygon(25% 0,100% 0,100% 100%,0 100%);transform:translateX(105%);transition:transform .28s cubic-bezier(.16,1,.3,1);z-index:0;pointer-events:none}
+#rsDesktopPanel .rs-random>svg,#rsDesktopPanel .rs-random>span{position:relative;z-index:1}
+#rsDesktopPanel .rs-random>svg{transition:transform .32s cubic-bezier(.16,1,.3,1)}
+#rsDesktopPanel .rs-random .rs-arrow{flex:none;transition:translate .25s cubic-bezier(.16,1,.3,1),color .15s}
+#rsDesktopPanel .rs-random:not(:disabled):focus-visible::before{transform:translateX(0)}
+#rsDesktopPanel .rs-random:not(:disabled):focus-visible>svg{transform:rotate(180deg)}
+#rsDesktopPanel .rs-random:not(:disabled):focus-visible .rs-arrow{color:var(--rs-acid);translate:2px -2px}
+@media(hover:hover) and (pointer:fine){
+ #rsDesktopPanel .rs-random:not(:disabled):hover::before{transform:translateX(0)}
+ #rsDesktopPanel .rs-random:not(:disabled):hover>svg{transform:rotate(180deg)}
+ #rsDesktopPanel .rs-random:not(:disabled):hover .rs-arrow{color:var(--rs-acid);translate:2px -2px}
+}
+body.no-motion #rsDesktopPanel .rs-random::before{transition:none!important}
+@media(prefers-reduced-motion:reduce){body:not(.mb-motion-opt-in) #rsDesktopPanel .rs-random::before{transition:none!important}}
 .rs-random svg{flex:none;width:clamp(13px,.94vw,24px);height:clamp(13px,.94vw,24px)}
 .rs-random b{display:block;font:1000 italic clamp(11px,.7vw,18px)/1.1 Arial,sans-serif;letter-spacing:-.04em;white-space:nowrap}
 .rs-random small{display:block;font:700 clamp(8px,.48vw,12px)/1.4 var(--jpn,sans-serif);white-space:nowrap}
