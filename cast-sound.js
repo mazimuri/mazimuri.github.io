@@ -208,8 +208,9 @@ function initMiniTransport(){
 }
 // Original short synthesized achievement sound, mixed through the existing volume/mute bus.
 // Never start or replace music, and never bypass browser autoplay restrictions.
-function discoveryChime(){
- if(muted||volume<=0||!ctx||ctx.state!=='running'||!master)return;
+function discoveryChime(event){
+ if(muted||volume<=0||!ctx||!master)return;
+ if(ctx.state!=='running'){if(event?.detail?.preview&&ctx.state==='suspended')ctx.resume().then(()=>{if(ctx?.state==='running')discoveryChime()}).catch(()=>{});return}
  try{
   const t=ctx.currentTime+.025;
   const note=(type,f0,f1,delay,duration,level)=>{
