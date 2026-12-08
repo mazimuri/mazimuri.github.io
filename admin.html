@@ -23,16 +23,40 @@
   <link rel="stylesheet" href="cloud-admin.css">
   <link rel="stylesheet" href="cast-resource.css?v=1.1.0">
   <link rel="stylesheet" href="admin-v15-studio.css?v=16.2.0">
-  <script src="app.js?v=15.4.21" defer></script>
+  <script src="app.js?v=15.4.22" defer></script>
 <script defer src="cast-side-rail.js?v=18.0.1"></script>
 <script defer src="cast-layout-current.js?v=1.0.1"></script>
   <script src="publisher.js?v=5.9.1" defer></script>
   <link rel="stylesheet" href="cast-signal-report.css?v=1.0.1">
   <script src="cast-signal-report.js?v=1.0.2" defer></script>
-  <script src="admin.js?v=16.14.0" defer></script>
+  <script src="admin.js?v=16.15.0" defer></script>
   <script src="visual-engine.js?v=16.3.0" defer></script>
 <link rel="stylesheet" href="cast-sound.css?v=1.3.1">
 <script defer src="cast-sound.js?v=1.3.3"></script>
+
+<style>
+.admin-appearance .admin-kicker{margin-bottom:8px}
+.admin-appearance .appearance-options{display:grid;gap:7px;margin:12px 0}
+.admin-appearance .appearance-option{display:flex;gap:12px;align-items:center;text-align:left;min-width:0;padding:12px;border:1px solid #4c5757;background:#252d2f;color:#eef0e7;cursor:pointer;font:inherit;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+.admin-appearance .appearance-option.active{background:#eaff55;border-color:#eaff55;color:#171c1e}
+.admin-appearance .appearance-option:not(:disabled):not(.active):hover{border-color:#eaff55;background:#303b38}
+.admin-appearance .appearance-option:disabled{opacity:.5;cursor:default}
+.admin-appearance .appearance-option strong,.admin-appearance .appearance-option small{display:block;line-height:1.4}
+.admin-appearance .appearance-option strong{font-weight:900;letter-spacing:.045em}
+.admin-appearance .appearance-option small{font-size:11px;margin-top:3px;opacity:.8}
+.admin-appearance .appearance-dot{width:14px;height:14px;flex:none;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center}
+.admin-appearance .active .appearance-dot::after{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.admin-appearance .featured-rate-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.admin-appearance .featured-rate-head strong{font:900 30px/1.1 Arial,sans-serif;color:#eaff55;margin-right:auto}
+.admin-appearance .featured-rate-input{width:100%;accent-color:#eaff55;margin:15px 0}
+.admin-appearance .featured-rate-track{height:8px;background:#43564d;overflow:hidden}
+.admin-appearance .featured-rate-track i{display:block;height:100%;background:#eaff55}
+.admin-appearance .featured-rate-labels{display:flex;justify-content:space-between;gap:8px;font:700 11px/1.6 var(--mono,monospace);margin:6px 0 12px;color:#aabbb1}
+.admin-appearance .featured-rate-labels span:first-child{color:#eaff55}
+.admin-appearance-badge{display:table;font:800 9px/1.4 var(--mono,monospace);letter-spacing:.035em;color:#eaff55;border:1px solid #79864c;padding:1px 5px;margin-top:4px;white-space:nowrap}
+.admin-appearance-badge.is-main{background:#eaff55;color:#171c1e;border-color:#eaff55}
+.admin-row.world-editor-row .drag-handle{flex:none}
+</style>
 </head>
 <body class="cloud-locked">
   <div id="cloudLogin" class="cloud-auth" role="dialog" aria-label="管理者ログイン" aria-modal="true">
