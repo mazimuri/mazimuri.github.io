@@ -772,7 +772,7 @@ $$('[data-nav]').forEach(b=>b.onclick=()=>{if(b.dataset.nav==='select')close();e
 $('brandHome').onclick=e=>{e.preventDefault();if(state.people.length)choose(state.people[0].id)};
 $$('[data-close]').forEach(b=>b.onclick=()=>close());$('scrim').onclick=()=>close();
 $$('.dossier-tabs [data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('search').addEventListener('input',()=>renderDirectory({resetScroll:true}));
-$('[data-filter]').forEach(b=>b.onclick=()=>{state.filter=b.dataset.filter;state.world='';renderDirectory({resetScroll:true})});
+$$('[data-filter]').forEach(b=>b.onclick=()=>{state.filter=b.dataset.filter;state.world='';renderDirectory({resetScroll:true})});
  $('directoryNewOnly')?.addEventListener('click',()=>{state.directoryNewOnly=!state.directoryNewOnly;renderDirectory({resetScroll:true})});
  $('directorySort')?.addEventListener('change',e=>{state.directorySort=e.target.value==='newest'?'newest':'registered';renderDirectory({resetScroll:true})});
 $('directoryItems').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)choose(b.dataset.pick)});
