@@ -108,6 +108,7 @@
       c.worldIds=(c.worldIds||[]).filter(id=>visibleWorldIds.has(id));
       c.relationships=(c.relationships||[]).filter(r=>r.targetId!==c.id && visibleCharIds.has(r.targetId));
     });
+    if(out.site?.completion&&out.site.completion.mode!=='custom')out.site.completion.image='';
     out.characters=chars;
     out.worlds=worlds;
     const visibleTags=new Set(chars.flatMap(c=>c.tagIds||[]));
@@ -155,6 +156,7 @@
     const fields=[];
     const add=(obj,key)=>{if(obj&&typeof obj[key]==='string'&&obj[key])fields.push([obj,key])};
     add(d.site?.soundtrack,'jacket');
+    add(d.site?.completion,'image');
     for(const c of d.characters){add(c,'artwork');add(c,'icon');add(c.soundtrack,'jacket');for(const g of c.gallery||[])add(g,'image')}
     for(const w of d.worlds){add(w,'image');for(const g of w.gallery||[])add(g,'image')}
     return fields;
@@ -301,6 +303,7 @@
       return publicURL;
     }
     if(publicDoc.site?.soundtrack?.jacket)publicDoc.site.soundtrack.jacket=await transform(publicDoc.site.soundtrack.jacket,'MAIN THEME JACKET');
+    if(publicDoc.site?.completion?.image)publicDoc.site.completion.image=await transform(publicDoc.site.completion.image,'COMPLETION BANNER');
     for(const c of publicDoc.characters){
       if(c.soundtrack?.jacket)c.soundtrack.jacket=await transform(c.soundtrack.jacket,c.name+' JACKET');
       c.artwork=await transform(c.artwork,c.name+' 立ち絵');
@@ -312,6 +315,7 @@
     // working draft as well, preventing duplicate uploads on future publishes.
     function replaceStoredImage(value){return converted.get(value)||value}
     if(nextDraft.site?.soundtrack?.jacket)nextDraft.site.soundtrack.jacket=replaceStoredImage(nextDraft.site.soundtrack.jacket);
+    if(nextDraft.site?.completion?.image)nextDraft.site.completion.image=replaceStoredImage(nextDraft.site.completion.image);
     for(const c of nextDraft.characters){
       if(publicDoc.characters.some(x=>x.id===c.id)){
         if(c.soundtrack?.jacket)c.soundtrack.jacket=replaceStoredImage(c.soundtrack.jacket);
