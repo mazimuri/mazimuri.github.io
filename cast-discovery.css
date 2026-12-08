@@ -10,14 +10,15 @@
 #rsDesktopPanel{visibility:hidden;transition:visibility .39s;pointer-events:none;border:1px solid var(--rs-line);border-left:0;border-top:3px solid var(--rs-acid);box-shadow:none;position:relative;padding:clamp(10px,.78vw,20px);background:var(--rs-bg)}
 #rsDesktop.rs-open #rsDesktopPanel{visibility:visible;pointer-events:auto}
 #rsDesktopPanel::before{content:'';position:absolute;right:0;top:0;width:17px;height:17px;background:linear-gradient(135deg,transparent 47%,#64766b 48%,#64766b 52%,#101719 53%);pointer-events:none}
-#rsDesktopToggle{position:absolute;z-index:1;isolation:isolate;top:0;left:100%;width:var(--rs-tab);height:100%;min-height:0;--rs-tab-bg:#1d292b;--rs-tab-border:#657567;background:none;color:var(--rs-acid);border:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;padding:2px 0;cursor:pointer;pointer-events:auto;transition:color .16s}
+#rsDesktopToggle{position:absolute;z-index:1;isolation:isolate;top:0;left:100%;width:var(--rs-tab);height:100%;min-height:0;--rs-tab-bg:#1d292b;--rs-tab-border:#657567;background:none;color:var(--rs-acid);border:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;padding:0;container-type:size;container-name:rs-tab;cursor:pointer;pointer-events:auto;transition:color .16s}
 #rsDesktopToggle::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--rs-tab-bg);border:1px solid var(--rs-tab-border);border-left:0;clip-path:polygon(0 0,75% 0,100% 9%,100% 91%,75% 100%,0 100%);transition:background .16s,border-color .16s}
 #rsDesktopToggle[aria-expanded=true]{--rs-tab-bg:var(--rs-acid);--rs-tab-border:var(--rs-acid);color:#172124}
-#rsDesktopToggle svg{width:clamp(14px,.94vw,24px);height:clamp(14px,.94vw,24px);flex:none}
+#rsDesktopToggle svg{display:block;width:18px;height:18px;flex:none;margin-bottom:6px}
 #rsDesktopToggle .rs-lamp{display:none}
-#rsDesktopToggle .rs-vertical{writing-mode:vertical-rl;text-orientation:sideways;font:700 10px/1.1 Arial,'Helvetica Neue',sans-serif;letter-spacing:.35px;white-space:normal;flex:0 1 auto;min-height:0;text-align:center}
+#rsDesktopToggle .rs-vertical{writing-mode:vertical-rl;text-orientation:sideways;font:700 10px/1.1 Arial,'Helvetica Neue',sans-serif;letter-spacing:.35px;white-space:nowrap;flex:none;text-align:center}
+#rsDesktopToggle .rs-label-short{display:none}
 @media(min-width:2200px){#rsDesktopToggle .rs-vertical{font-size:12px}}
-#rsDesktopToggle .rs-chevron{font:900 15px/1 monospace;flex:none}
+#rsDesktopToggle .rs-chevron{display:block;width:12px;height:10px;font:900 15px/10px monospace;text-align:center;flex:none;margin-top:6px}
 #rsDesktopToggle[aria-expanded=true] .rs-chevron{transform:rotate(180deg)}
 .rs-lamp{display:inline-block;width:6px;height:6px;flex:none;background:currentColor}
 .rs-attention .rs-lamp{animation:rs-beacon 1.6s ease-in-out infinite;box-shadow:0 0 8px currentColor}
@@ -58,9 +59,35 @@
 #rsDesktop.rs-compact #rsDesktopPanel{grid-template-areas:"head action" "num action" "bar action" "remain result";padding:7px 10px;gap:3px 10px}
 #rsDesktop.rs-compact .rs-heading{display:none}
 #rsDesktop.rs-compact .rs-numbers{font-size:25px}
-#rsDesktop.rs-compact #rsDesktopToggle .rs-chevron,#rsDesktop.rs-compact #rsDesktopToggle svg{display:none}
-#rsDesktop.rs-compact #rsDesktopToggle{padding:1px 0;gap:0}
-#rsDesktop.rs-compact #rsDesktopToggle .rs-vertical{font:700 9px/1.1 Arial,'Helvetica Neue',sans-serif;letter-spacing:.15px;max-height:100%}
+/* Center the shuffle icon, label and chevron as one visual group.
+   Use the actual tab height rather than screen width alone. */
+#rsDesktop.rs-compact #rsDesktopToggle .rs-label-full{display:none}
+#rsDesktop.rs-compact #rsDesktopToggle .rs-label-short{display:inline}
+#rsDesktop.rs-compact #rsDesktopToggle .rs-vertical{font-size:9px;letter-spacing:.25px}
+#rsDesktop.rs-compact #rsDesktopToggle svg{width:13px;height:13px;margin-bottom:3px}
+#rsDesktop.rs-compact #rsDesktopToggle .rs-chevron{font-size:13px;height:9px;line-height:9px;margin-top:3px}
+@container rs-tab (max-height:159px){
+ #rsDesktopToggle .rs-vertical{font-size:10px}
+}
+@container rs-tab (max-height:143px){
+ #rsDesktopToggle svg{width:14px;height:14px;margin-bottom:3px}
+ #rsDesktopToggle .rs-chevron{height:9px;line-height:9px;margin-top:3px}
+}
+@container rs-tab (max-height:130px){
+ #rsDesktopToggle .rs-vertical{font-size:9px;letter-spacing:.25px}
+}
+@container rs-tab (max-height:117px){
+ #rsDesktopToggle .rs-label-full{display:none}
+ #rsDesktopToggle .rs-label-short{display:inline}
+}
+@container rs-tab (max-height:83px){
+ #rsDesktopToggle svg,#rsDesktop.rs-compact #rsDesktopToggle svg{width:12px;height:12px;margin-bottom:2px}
+ #rsDesktopToggle .rs-chevron,#rsDesktop.rs-compact #rsDesktopToggle .rs-chevron{font-size:13px;height:9px;line-height:9px;margin-top:2px}
+}
+@container rs-tab (max-height:76px){
+ #rsDesktopToggle svg,#rsDesktop.rs-compact #rsDesktopToggle svg{width:10px;height:10px;margin-bottom:1px}
+ #rsDesktopToggle .rs-chevron,#rsDesktop.rs-compact #rsDesktopToggle .rs-chevron{height:8px;line-height:8px;margin-top:1px}
+}
 #rsDesktop button:focus-visible,#rsMobileToggle:focus-visible,#rsMobilePanel button:focus-visible{outline:2px solid white;outline-offset:-3px}
 #rsMobileToggle,#rsMobilePanel{display:none}
 @media(max-width:800px){
