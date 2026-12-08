@@ -13,7 +13,7 @@ function merge(){const v=read();log.visited||=v.visited;log.noticed||=v.noticed;
 function save(){merge();try{localStorage.setItem(KEY,JSON.stringify({visited:log.visited,noticed:log.noticed,seen:[...log.seen],last:log.last}))}catch{}}
 function pick(people,exclude=''){const all=people.filter(c=>c.id!==exclude),unknown=all.filter(c=>!log.seen.has(c.id)),pool=unknown.length?unknown:all;return pool.length?pool[Math.floor(Math.random()*pool.length)]:null}
 function initial(people){merge();return log.visited?(pick(people,log.last)||people[0]):(people.find(c=>c.id==='orphe')||people[0])}
-function visit(){if(!valid())return;if(!log.visited){log.visited=true;save()}}
+function visit(){if(!valid()||!ctx().people.length)return;if(!log.visited){log.visited=true;save()}}
 function record(id){const c=ctx();if(!active||!valid()||c.panel||c.current?.id!==id||!id)return;const changed=!log.seen.has(id)||log.last!==id||!log.visited;log.seen.add(id);log.last=id;log.visited=true;if(changed)save();draw()}
 function draw(){
  const c=ctx(),total=c.people.length,seen=c.people.filter(p=>log.seen.has(p.id)).length,remaining=total-seen,percent=total?Math.floor(seen/total*100):0;
@@ -29,9 +29,12 @@ function layout(){
  const hero=$('hero'),copy=$('heroCopy');if(!hero||!copy)return;
  const hr=hero.getBoundingClientRect(),cr=copy.getBoundingClientRect(),cta=$('openDetail')?.getBoundingClientRect();
  const used=Math.max(cr.bottom,cta?.bottom||0)-hr.top,available=hr.height-used-16;
- const bottom=Math.max(8,Math.min(hr.height*.05,available-146));
+ const panel=$('rsDesktopPanel');
+ root.classList.remove('rs-compact');
+ const fullHeight=panel.offsetHeight;
+ if(available<fullHeight+8)root.classList.add('rs-compact');
+ const bottom=Math.max(8,Math.min(hr.height*.05,available-panel.offsetHeight));
  root.style.setProperty('--rs-bottom',Math.round(bottom)+'px');
- root.classList.toggle('rs-compact',available-bottom<145);
 }
 function schedule(){if(scheduled)return;scheduled=requestAnimationFrame(()=>{scheduled=0;layout()})}
 function sync(){
