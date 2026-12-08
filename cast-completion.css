@@ -4,7 +4,7 @@
 .cv-scan{position:absolute;inset:0;background:linear-gradient(110deg,transparent 33%,#eaff5550 48%,#eaff55 49%,#eaff5570 50%,transparent 64%);animation:cv-scan .65s .08s cubic-bezier(.22,.7,.3,1) both}
 .cv-banner{position:absolute;left:50%;top:50%;width:min(var(--cv-width),94vw);max-height:80vh;transform:translate(-50%,-50%);display:flex;justify-content:center;align-items:center;filter:drop-shadow(0 8px 18px #0005);animation:cv-reveal var(--cv-duration) both}
 .cv-verified,.cv-custom{display:block;max-width:100%;max-height:80vh;width:100%;height:auto;object-fit:contain}
-.cv-custom{width:auto;max-width:100%;max-height:80vh}
+.cv-custom{width:100%;max-width:100%;max-height:80vh}
 .cv-impact{animation:cv-impact .26s .29s both;transform-box:fill-box;transform-origin:left center}
 .cv-meter{animation:cv-meter .15s both;animation-delay:calc(.40s + var(--cv-i)*38ms)}
 .cv-certified{animation:cv-meter .18s .76s both}
