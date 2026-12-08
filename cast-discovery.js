@@ -35,6 +35,7 @@ function record(id){
 let fxTimer=0,fxNode=null;
 function celebrate(total){
  try{
+  if(window.CAST_COMPLETION){window.CAST_COMPLETION.play(window.CAST_PUBLIC?.getSoundContext?.()?.doc?.site,total).catch(e=>console.warn('Completion effect unavailable',e));return}
   if(fxNode){clearTimeout(fxTimer);fxNode.remove()}
   const fx=document.createElement('div');fx.className='rs-completion-fx';
   fx.setAttribute('role','status');fx.setAttribute('aria-live','polite');
