@@ -453,3 +453,42 @@
 #directory .cast-ost-badge svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 #directory .cast-ost-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:800px){#directory .cast-gallery-visual .cast-ost-badge,#directory .d-thumb .cast-ost-badge{bottom:5px;right:5px}}
+
+/* SORT & FILTER / approved A+B refinement. No roster/card size changes. */
+#directory .directory-filters .directory-new-only{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-left:8px;
+ color:#ff8090;background:#263034;border:1px solid #98616c;white-space:nowrap;
+ font:900 clamp(9px,.62vw,14px)/1.2 var(--mono);
+}
+#directory .directory-filters .directory-new-only::before{content:"";box-sizing:border-box;flex:none;width:7px;height:7px;border:1px solid currentColor}
+#directory .directory-filters .directory-new-only[aria-pressed=true]{color:#131718;background:#ff6a7c;border-color:#ff6a7c}
+#directory .directory-filters .directory-new-only[aria-pressed=true]::before{background:currentColor}
+@media(hover:hover) and (pointer:fine){#directory .directory-filters .directory-new-only:not([aria-pressed=true]):hover{color:#ffb3bf;border-color:#ff8090;background:#263034}}
+#directory .directory-sort{display:flex;align-items:center;gap:6px;flex:none;min-width:0}
+#directory .directory-sort label{font:900 clamp(9px,.58vw,13px)/1.2 var(--mono);color:#a1b0a9;white-space:nowrap}
+#directory .directory-sort select{appearance:auto;box-sizing:border-box;min-height:clamp(26px,1.6vw,36px);padding:4px 7px;border:1px solid #657373;border-radius:0;background:#263034;color:#e4ebe5;font:900 clamp(10px,.62vw,14px)/1.2 var(--mono);cursor:pointer;color-scheme:dark;white-space:nowrap}
+#directory .directory-sort select:hover{border-color:#eaff55;color:#eaff55}
+#directory .directory-sort select:focus-visible,#directory .directory-new-only:focus-visible{outline:2px solid white;outline-offset:1px}
+#directory .directory-sort select option{color:#e4ebe5;background:#263034}
+#directory .directory-count{white-space:nowrap}
+@media(min-width:801px) and (max-width:1499px){#directory .directory-subtools{gap:6px}#directory .directory-sort{gap:4px}#directory .directory-view .mono{margin-right:0}}
+@media(max-width:800px){
+ #directory .directory-control .directory-filters{grid-template-columns:1fr 1.25fr 1fr 1.15fr;gap:4px}
+ #directory .directory-control .directory-filters button{min-width:0;padding-inline:3px!important;white-space:nowrap}
+ #directory .directory-filters .directory-new-only{margin-left:0;gap:4px;font-size:9px!important}
+ #directory .directory-filters .directory-new-only::before{width:6px;height:6px}
+ #directory .directory-subtools{justify-content:space-between;gap:5px}
+ #directory .directory-sort{gap:3px}
+ #directory .directory-sort label{display:none}
+ #directory .directory-sort select{font-size:9px;min-height:27px;padding:3px 2px;max-width:96px}
+ #directory .directory-view{gap:3px;flex:none}
+ #directory .directory-view button{min-height:27px;padding:4px 5px!important;font-size:8px!important;white-space:nowrap}
+ #directory .mobile-filter-toggle .directory-filter-summary{flex:1;min-width:0;text-align:right;margin-left:auto;color:#eaff55;font:900 9px/1.2 var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #directory .mobile-filter-toggle .directory-filter-summary:empty{display:none}
+}
+@media(max-width:350px){
+ #directory .directory-count{font-size:8px}
+ #directory .directory-sort select{font-size:8px;max-width:82px}
+ #directory .directory-view button{padding-inline:3px!important}
+ #directory .directory-control .directory-filters button{font-size:8px!important}
+}
