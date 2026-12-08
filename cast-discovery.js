@@ -12,7 +12,19 @@ const ctx=()=>context?.get()||{people:[],current:null,panel:null,mode:'published
 function merge(){const v=read();log.visited||=v.visited;log.noticed||=v.noticed;for(const id of v.seen)log.seen.add(id);if(!log.last)log.last=v.last}
 function save(){merge();try{localStorage.setItem(KEY,JSON.stringify({visited:log.visited,noticed:log.noticed,seen:[...log.seen],last:log.last}))}catch{}}
 function pick(people,exclude=''){const all=people.filter(c=>c.id!==exclude),unknown=all.filter(c=>!log.seen.has(c.id)),pool=unknown.length?unknown:all;return pool.length?pool[Math.floor(Math.random()*pool.length)]:null}
-function initial(people){merge();return log.visited?(pick(people,log.last)||people[0]):(people.find(c=>c.id==='orphe')||people[0])}
+function selectInitialCast(people,site,visited,last,seen,random=Math.random){
+ const one=pool=>pool.length?pool[Math.min(pool.length-1,Math.floor(random()*pool.length))]:null;
+ if(!visited)return people.find(c=>c.id===(site?.mainCastId||'orphe'))||people.find(c=>c.id==='orphe')||people[0]||null;
+ const eligible=people.filter(c=>c.id!==last);
+ const raw=site?.featuredCastRate;
+ const rate=raw==null||raw===''||!Number.isFinite(Number(raw))?35:Math.max(0,Math.min(100,Number(raw)));
+ const main=people.find(c=>c.id===(site?.mainCastId||'orphe'))||people.find(c=>c.id==='orphe')||people[0];
+ const featured=eligible.filter(c=>c.featuredCast===true&&c.id!==main?.id);
+ if(featured.length&&rate>0&&random()<rate/100)return one(featured);
+ const unseen=eligible.filter(c=>!seen.has(c.id));
+ return one(unseen.length?unseen:eligible)||people[0]||null;
+}
+function initial(people,site={}){merge();return selectInitialCast(people,site,log.visited,log.last,log.seen)}
 function visit(){if(!valid()||!ctx().people.length)return;if(!log.visited){log.visited=true;save()}}
 function record(id){const c=ctx();if(!active||!valid()||c.panel||c.current?.id!==id||!id)return;const changed=!log.seen.has(id)||log.last!==id||!log.visited;log.seen.add(id);log.last=id;log.visited=true;if(changed)save();draw()}
 function draw(){
