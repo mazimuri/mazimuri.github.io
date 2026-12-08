@@ -243,3 +243,16 @@ body.no-motion button.cs-char-sound:not(:disabled){transform:none!important;tran
  #cs-deck.cs-reading .cs-lyric-original{font-size:24px}
  #cs-deck.cs-reading .cs-lyric-translation{font-size:16px}
 }
+
+/* MINI TRANSPORT / desktop wide — original mobile controls and compact header unchanged */
+#cs-mini .cs-mini-transport{display:contents}
+#cs-mini .cs-mini-skip{display:none}
+@media(min-width:1440px){
+ #cs-mini{width:clamp(306px,calc(17vw + 52px),397px);gap:6px}
+ #cs-mini .cs-mini-transport{display:flex;align-items:center;flex:none;background:#151e21;border:1px solid #394749}
+ #cs-mini .cs-mini-transport .cs-ctl{width:24px;height:28px}
+ #cs-mini .cs-mini-transport .cs-mini-skip{display:grid}
+ #cs-mini .cs-mini-skip svg{width:14px;height:14px}
+ #cs-mini .cs-mini-transport #cs-mini-play{width:27px}
+ #cs-mini .cs-mini-transport .cs-ctl:active{transform:translateY(1px)}
+}
