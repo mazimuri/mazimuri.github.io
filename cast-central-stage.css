@@ -1,0 +1,68 @@
+/* CAST // SIGNAL / CENTRAL STAGE — C++ / HYBRID + SIDE MODULE.
+   Desktop only. Keep approved rail depth, artwork sizing and per-cast offsets. */
+.cast-stage-guide{display:none}
+@media(min-width:1500px){
+ #hero.hero{--stage-copy-left:12.7vw}
+ #hero.hero .hero-copy{left:var(--stage-copy-left)!important}
+ #main .v5-rail{right:calc(clamp(12px,1.8vw,37px) + 2vw)!important}
+ #hero .cast-stage-guide{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;color:color-mix(in srgb,var(--bright,#fff) 82%,var(--accent,#eaff55));opacity:.48}
+ #hero .cast-stage-guide .guide-trace{fill:none;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke}
+ #hero .cast-stage-guide .guide-bold{stroke-width:2}
+ #hero .cast-stage-guide .guide-faint{opacity:.42}
+ #hero .cast-stage-guide text{font:700 6px var(--mono,monospace);letter-spacing:1.1px;fill:currentColor;opacity:.75}
+ #hero .cast-stage-guide .guide-ticks{fill:var(--bright,#fff);opacity:.66}
+ body.detail-open #hero .cast-stage-guide{opacity:0}
+}
+@media(min-width:1500px) and (max-width:2199px){
+ #hero.hero{--select-art-base-left:11.8%}
+}
+@media(min-width:2200px){
+ #hero.hero{--stage-copy-left:13.3vw}
+}
+@media(min-width:2200px) and (min-height:1131px){
+ #hero.hero .hero-copy{width:min(45%,735px)!important;max-width:735px!important}
+ #hero .hero-copy .title-stack h1{font-size:clamp(186px,7.82vw,201px)!important}
+ #hero .hero-copy .title-outline{font-size:clamp(117px,5.07vw,131px)!important}
+ #hero .hero-copy .hero-jp,#hero .hero-copy:has(.hero-intel:not([hidden])) .hero-jp{font-size:clamp(41px,1.86vw,48px)!important}
+ #hero .hero-intel{width:min(564px,100%)!important;max-width:min(564px,96%)!important}
+ #hero .hero-voice p{font-size:clamp(23px,1.2vw,27.6px)!important;line-height:1.45!important;max-width:100%!important}
+ #hero .hero-bio p{font-size:clamp(17px,.84vw,21.6px)!important;line-height:1.55!important}
+ #hero .hero-copy .hero-cta,#hero .hero-copy:has(.hero-intel:not([hidden])) .hero-cta{width:clamp(384px,19.2vw,438px)!important;max-width:438px!important;height:clamp(70px,3.6vw,80px)!important}
+ #hero .hero-cta strong{font-size:clamp(18px,.96vw,21.6px)!important}
+ #hero .hero-cta small{font-size:10.8px!important}
+ #hero .hero-cta .cta-arrow{width:47px;height:47px}
+}
+/* Discovery is now independent of copy height. At narrow desktop sizes the
+   open drawer can overlap copy; the closed layout and mobile remain intact. */
+@media(min-width:801px){
+ #rsDesktop{width:clamp(148px,10.4vw,270px);height:min(clamp(300px,24.1vw,620px),calc(100% - 50px));bottom:3.3%;--rs-tab:clamp(26px,1.6vw,40px)}
+ #rsDesktop::before{clip-path:polygon(0 0,calc(100% - var(--rs-tab)*.28) 0,100% 4%,100% 96%,calc(100% - var(--rs-tab)*.28) 100%,0 100%)}
+ #rsDesktopPanel{height:100%;min-height:0;padding:clamp(10px,.82vw,21px) clamp(9px,.70vw,18px);grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "title" "num" "progress" "bar" "remain" "action" "result";grid-template-rows:12% 15% 16% 5% 3% 8% 18% minmax(0,1fr);gap:2% 0;align-items:center;overflow:hidden;border-top:3px solid var(--rs-acid);border-right:1px solid var(--rs-line)}
+ #rsDesktopPanel::before{content:none;display:none}
+ #rsDesktopPanel .rs-head{flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(3px,.48vw,12px);font-size:clamp(9px,.65vw,16.5px);border-bottom:1px solid #53675b;align-self:stretch;padding-bottom:4px}
+ #rsDesktopPanel .rs-heading{font-size:clamp(20px,1.58vw,40px);line-height:.98;letter-spacing:-.06em;white-space:nowrap;display:block}
+ #rsDesktopPanel .rs-heading i{display:block}
+ #rsDesktopPanel .rs-numbers{font:900 italic clamp(34px,3.42vw,87px)/.9 Arial,sans-serif;letter-spacing:-.055em;gap:clamp(4px,.4vw,10px);align-self:end}
+ #rsDesktopPanel .rs-numbers span{font-size:clamp(15px,1.27vw,32px);font-style:normal;letter-spacing:-.04em}
+ #rsDesktopPanel .rs-progress-label{grid-area:progress;display:flex;justify-content:space-between;align-items:end;font:700 clamp(8px,.60vw,15px)/1 Consolas,monospace;color:#aebfb3}
+ #rsDesktopPanel .rs-progress-label em{font:900 clamp(10px,.85vw,21px)/1 Consolas,monospace;color:var(--rs-acid);font-style:normal}
+ #rsDesktopPanel .rs-bar{height:clamp(5px,.46vw,12px);background:repeating-linear-gradient(90deg,transparent 0 calc(100% / 16 - 2px),var(--rs-bg) calc(100% / 16 - 2px) calc(100% / 16)),linear-gradient(90deg,var(--rs-acid) var(--rs-progress,0%),#394842 var(--rs-progress,0%))}
+ #rsDesktopPanel .rs-remain{font-size:clamp(9px,.64vw,16px);line-height:1.25;white-space:normal;min-height:0}
+ #rsDesktopPanel .rs-random{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(3px,.3vw,8px);min-height:0;padding:3px 4px;text-align:center;clip-path:polygon(0 0,100% 0,100% 77%,89% 100%,0 100%);align-self:stretch}
+ #rsDesktopPanel .rs-random>b,#rsDesktopPanel .rs-random>span{flex:none}
+ #rsDesktopPanel .rs-random b{font-size:clamp(15px,1.15vw,29px);line-height:.98;letter-spacing:-.04em}
+ #rsDesktopPanel .rs-random small{font-size:clamp(8px,.59vw,15px);line-height:1.2;margin-top:clamp(3px,.3vw,7px)}
+ #rsDesktopPanel .rs-random>svg{position:absolute;top:clamp(5px,.42vw,11px);right:clamp(5px,.50vw,13px);width:clamp(14px,.9vw,23px);height:clamp(14px,.9vw,23px)}
+ #rsDesktopPanel .rs-random::before{width:clamp(22px,1.5vw,38px)}
+ #rsDesktopPanel .rs-result{font-size:clamp(8px,.59vw,15px);line-height:1.2;text-align:center;color:#a5baaa;white-space:normal;overflow:hidden;align-self:center}
+ #rsDesktopToggle::before,#rsDesktopToggle>.rs-outline{clip-path:polygon(0 0,72% 0,100% 4%,100% 96%,72% 100%,0 100%)}
+ #rsDesktopToggle .rs-label-full{display:inline}
+ #rsDesktopToggle .rs-label-short{display:none}
+ #rsDesktopToggle .rs-vertical{font-size:clamp(10px,.68vw,17px);letter-spacing:.07em}
+ #rsDesktopToggle>svg{width:clamp(14px,.9vw,23px);height:clamp(14px,.9vw,23px);margin-bottom:clamp(5px,.45vw,12px)}
+ #rsDesktopToggle .rs-chevron{margin-top:clamp(5px,.45vw,12px)}
+}
+@media(min-width:801px) and (max-width:1499px){
+ #rsDesktopPanel .rs-heading{font-size:clamp(19px,1.58vw,24px)}
+ #rsDesktopPanel .rs-numbers{font-size:clamp(35px,3.42vw,50px)}
+}
