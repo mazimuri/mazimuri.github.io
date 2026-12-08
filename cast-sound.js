@@ -223,6 +223,7 @@ function discoveryChime(){
  }catch(e){console.warn('Achievement audio unavailable',e)}
 }
 window.addEventListener('cast-discovery-complete',discoveryChime);
+window.addEventListener('cast-completion-preview-audio',()=>{if(/admin\.html$/i.test(location.pathname)&&!muted&&volume>0)ensureAudio()});
 function setup(){initProfileLinks();initMiniTransport();render();open(false);frame();for(const id of ['heroJapanese','mobileQuoteName','dossierName']){const n=$(id);if(n)new MutationObserver(()=>{if(!n.querySelector('.cs-char-sound'))renderButtons()}).observe(n,{childList:true})}window.addEventListener('cast-sound-refresh',hydrateTracks);window.CAST_DATA_READY?.then(()=>{hydrateTracks();render()});if(!/admin\.html$/i.test(location.pathname)){const firstGesture=e=>{if(gestureUsed||!tracks[0]?.src||e.target.closest?.('#cs-mini,#cs-deck,.cs-char-sound'))return;gestureUsed=true;if(current===0)start(true)};document.addEventListener('click',firstGesture,{capture:true});document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')firstGesture(e)},{capture:true});}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 })();
