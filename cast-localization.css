@@ -1,0 +1,27 @@
+/* GLOBAL SIGNAL — translation workspace only. */
+#cl-root{--cl-acid:#eaff55;color:inherit;min-width:0}
+#cl-root h2{font-size:clamp(32px,4.5vw,66px);line-height:1;margin:8px 0;letter-spacing:-.055em}
+#cl-root .cl-head p,#cl-root .hint{font-size:12px;line-height:1.7;color:#aebbb9}
+#cl-root .cl-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+#cl-root button{border:1px solid #576368;background:#242d31;color:#edf0ea;cursor:pointer;padding:9px 13px;font-weight:800;clip-path:none;transform:none;text-align:left}
+#cl-root button.active{border-color:var(--cl-acid);color:var(--cl-acid)}
+#cl-root button:focus-visible{outline:2px solid var(--cl-acid);outline-offset:2px}
+#cl-root .cl-language{display:grid;gap:5px;padding:18px}
+#cl-root .cl-language small{font:800 12px var(--mono,monospace);letter-spacing:.06em}
+#cl-root .cl-language strong{font:900 36px/1 var(--sans,sans-serif)}
+#cl-root .cl-language span{font-size:11px;color:#b4c2bf}
+#cl-root .cl-language i{display:block;height:5px;background:#3e4b50}
+#cl-root .cl-language i b{display:block;height:100%;background:var(--cl-acid)}
+#cl-root .cl-filter,#cl-root .cl-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+#cl-root .cl-toolbar label{display:grid;gap:5px;min-width:140px;flex:1;font-size:12px}
+#cl-root select,#cl-root textarea{background:#151d21;border:1px solid #4f5e63;color:#f1f1e9;padding:10px;font:13px/1.7 var(--jpn,sans-serif);width:100%;min-width:0}
+#cl-root textarea{resize:vertical}
+#cl-root .cl-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#cl-root .cl-columns>small{font:800 11px var(--mono,monospace);color:#b5c2bf}
+#cl-root .cl-row{padding:14px 0;border-top:1px solid #3d494d}
+#cl-root .cl-row-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:12px}
+#cl-root .cl-status{color:#a9b8b6;font-size:10px;white-space:nowrap}
+#cl-root .cl-status.done{color:#b5df9a}#cl-root .cl-status.stale{color:#ffc77d}
+#cl-root .cl-source{background:#232c30;border-left:2px solid #637473;padding:10px;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+#cl-root #cl-import{margin:0 0 10px}#cl-root #cl-notice{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:680px){#cl-root .cl-columns{grid-template-columns:1fr;gap:5px}#cl-root .cl-columns>small{display:none}#cl-root .cl-language{padding:10px}#cl-root .cl-language span{font-size:10px}}
