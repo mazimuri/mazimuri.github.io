@@ -5,9 +5,10 @@ let days=30,rows=null,busy=false,error='',metric='visit',rank='profile',loadedAt
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n||0).toLocaleString('ja-JP');
 const dayKey=offset=>new Date(Date.now()+9*3600000+offset*86400000).toISOString().slice(0,10);
-const labels={visit:'VISITS',page:'PAGE VIEWS',profile:'PROFILE',select:'SELECT',world:'WORLD',sound:'SOUND',sound_auto:'AUTO BGM',sound_30:'30 SEC',sound_complete:'COMPLETE',lyrics:'LYRICS',zeta_char:'ZETA',zeta_world:'ZETA / WORLD',zeta_site:'ZETA / CREATOR'};
+const labels={visit:'VISITS',page:'PAGE VIEWS',profile:'PROFILE',select:'SELECT',world:'WORLD',sound:'SOUND',sound_auto:'AUTO BGM',sound_30:'30 SEC',sound_complete:'COMPLETE',lyrics:'LYRICS',zeta:'ZETA',zeta_char:'ZETA',zeta_world:'ZETA / WORLD',zeta_site:'ZETA / CREATOR'};
 const range=(n,off=0)=>Array.from({length:n},(_,i)=>dayKey(-n+1+i-off));
-const values=(event,keys)=>{const set=new Set(keys);return (rows||[]).filter(r=>r.event===event&&set.has(r.day))};
+const zetaEvents=['zeta_char','zeta_world','zeta_site'];
+const values=(event,keys)=>{const set=new Set(keys);return (rows||[]).filter(r=>(event==='zeta'?zetaEvents.includes(r.event):r.event===event)&&set.has(r.day))};
 const sum=r=>r.reduce((s,x)=>s+Number(x.count||0),0);
 const grouping=(event,keys)=>{const m=new Map();for(const r of values(event,keys))m.set(r.target,(m.get(r.target)||0)+Number(r.count));return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))};
 const first=()=>rows?.reduce((min,r)=>!min||r.day<min?r.day:min,'')||'';
@@ -46,14 +47,14 @@ function distribution(event,keys,names){
 }
 function render(){
  const keys=range(days),prev=range(days,days),f=first(),valid=rows!==null,complete=!!f&&f<=prev[0],cnt=e=>sum(values(e,keys)),old=e=>sum(values(e,prev));
- const totalZ=cnt('zeta_char')+cnt('zeta_world')+cnt('zeta_site'),oldZ=old('zeta_char')+old('zeta_world')+old('zeta_site');
+ const totalZ=cnt('zeta'),oldZ=old('zeta');
  const tile=(t,n,o,sub)=>'<div class="sr-metric"><small>'+t+'</small><strong>'+(valid?fmt(n):'—')+'</strong><span>'+sub+'</span><em>'+(complete&&o>0?((n-o)/o*100>=0?'+':'')+((n-o)/o*100).toFixed(1)+'% / 前期間比':complete?'前期間比 —':'比較期間の蓄積待ち')+'</em></div>';
  const box=(title,subtitle,body)=>'<section class="sr-box"><h3>'+title+'</h3><p>'+subtitle+'</p>'+body+'</section>';
  return '<div id="sr-root"><header class="sr-head"><div><div class="sr-kicker">08 / AUDIENCE INTELLIGENCE</div><h2>SIGNAL REPORT.</h2><p>作品との出会いと、訪問者の行動を日別に集計。</p></div><div class="sr-controls">'+[7,30,90].map(n=>button('days:'+n,n+' DAYS',days===n)).join('')+button('reload',busy?'LOADING…':'↻ REFRESH')+'</div></header>'+
  (error?'<div class="sr-notice" role="alert">'+esc(error)+'</div>':'')+
  '<div class="sr-info">'+(busy?'集計データを取得中…':valid?(f?'最初の計測日 '+f:'まだ計測データはありません。'):'REFRESH で実データを取得します。')+'　｜　'+keys[0]+' – '+keys[keys.length-1]+' JST（本日は途中集計）'+(loadedAt?'　｜　更新 '+esc(loadedAt):'')+'</div>'+
  '<div class="sr-metrics">'+tile('VISITS',cnt('visit'),old('visit'),'訪問セッション')+tile('PROFILE',cnt('profile'),old('profile'),'キャラ詳細閲覧')+tile('SOUND',cnt('sound'),old('sound'),'手動楽曲再生')+tile('ZETA',totalZ,oldZ,'zetaリンククリック')+'</div>'+
- box('TRAFFIC SIGNAL.','日別の推移 / 前期間との比較（計測開始前は線を表示しません）','<div class="sr-controls">'+['visit','page','profile','sound','lyrics'].map(e=>button('metric:'+e,labels[e],metric===e)).join('')+'</div>'+chart(keys,prev)+'<div class="sr-legend"><span>━ 選択期間</span><span>┄ 前期間</span></div>')+
+ box('TRAFFIC SIGNAL.','日別の推移 / 前期間との比較（計測開始前は線を表示しません）','<div class="sr-controls">'+['visit','page','profile','sound','lyrics','zeta'].map(e=>button('metric:'+e,labels[e],metric===e)).join('')+'</div>'+chart(keys,prev)+'<div class="sr-legend"><span>━ 選択期間</span><span>┄ 前期間</span></div>')+
  '<div class="sr-columns">'+box('CAST RANKING.','キャラクター別 / 初期表示はSELECTに含めません','<div class="sr-controls">'+['profile','select','zeta_char'].map(e=>button('rank:'+e,labels[e],rank===e)).join('')+'</div>'+ranking(rank,keys,'cast'))+
  box('SOUND REPORT.','手動再生 / 30秒到達 / 完了 / 歌詞','<div class="sr-soundstats">'+['sound','sound_30','sound_complete','lyrics','sound_auto'].map(e=>'<div><small>'+labels[e]+'</small><b>'+fmt(cnt(e))+'</b></div>').join('')+'</div>'+ranking('sound',keys,'sound')+'<details><summary>曲別の30秒・完了・歌詞</summary><div class="sr-soundtable">'+[...new Set(['sound','sound_30','sound_complete','lyrics'].flatMap(e=>grouping(e,keys).map(x=>x[0])))].map(id=>'<div><strong>'+esc(name(id,'sound'))+'</strong><span>30秒 '+fmt(grouping('sound_30',keys).find(x=>x[0]===id)?.[1])+' / 完了 '+fmt(grouping('sound_complete',keys).find(x=>x[0]===id)?.[1])+' / 歌詞 '+fmt(grouping('lyrics',keys).find(x=>x[0]===id)?.[1])+'</span></div>').join('')+'</div></details>')+'</div>'+
  '<div class="sr-columns">'+box('WORLD SIGNAL.','世界観別の詳細閲覧',ranking('world',keys,'world'))+box('DISCOVERY ROUTES.','訪問開始時の流入元（不明はDIRECTに含む）',distribution('referrer',keys,{direct:'DIRECT / 不明',x:'X / Twitter',zeta:'ZETA',search:'検索',other:'その他',internal:'サイト内'}))+'</div>'+
