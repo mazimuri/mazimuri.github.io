@@ -1,6 +1,8 @@
 /* GLOBAL SIGNAL / small utility, no layout changes to Japanese content. */
 .gl-footer,.gl-mobile{display:flex;align-items:center;gap:5px;flex:none}
-.gl-footer{font:800 9px var(--mono,monospace);margin-left:auto;color:#a7b2af;white-space:nowrap}
+.gl-footer-anchor{position:relative}
+.gl-footer{position:absolute;right:calc(100% + 18px);top:50%;transform:translateY(-50%);font:800 9px var(--mono,monospace);color:#a7b2af;white-space:nowrap}
+@media (min-width:801px) and (max-width:1100px){.gl-footer{right:calc(100% + 10px)}}
 .gl-footer .gl-icon{display:block!important;width:12px;height:12px}
 .gl-icon svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.1}
 .gl-buttons{display:flex;align-items:center;gap:1px}
