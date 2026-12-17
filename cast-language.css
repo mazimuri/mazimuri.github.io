@@ -1,0 +1,23 @@
+/* GLOBAL SIGNAL / small utility, no layout changes to Japanese content. */
+.gl-footer,.gl-mobile{display:flex;align-items:center;gap:5px;flex:none}
+.gl-footer{font:800 9px var(--mono,monospace);margin-left:auto;color:#a7b2af;white-space:nowrap}
+.gl-footer .gl-icon{display:block!important;width:12px;height:12px}
+.gl-icon svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.1}
+.gl-buttons{display:flex;align-items:center;gap:1px}
+.gl-buttons button{font:inherit;line-height:1.2;color:#a7b2af;border:0;background:transparent;padding:5px 4px;cursor:pointer;clip-path:none;transform:none}
+.gl-footer button+button{border-left:1px solid #4c5657}
+.gl-buttons button[aria-pressed=true]{color:var(--acid,#eaff55)}
+.gl-buttons button:hover,.gl-buttons button:focus-visible{color:#fff;outline:1px solid var(--acid,#eaff55);outline-offset:-1px}
+.gl-mobile{display:none}
+@media(min-width:801px){html:lang(en) #hero .hero-copy .hero-jp{font-size:clamp(19px,1.55vw,35px)!important;letter-spacing:.01em;overflow-wrap:anywhere}html:lang(en) #hero .hero-role,html:lang(ko) #hero .hero-role{overflow-wrap:anywhere}html:lang(en) .nav-ja{font-size:clamp(8px,.66vw,12px)}}
+@media(max-width:800px){
+ .gl-mobile{display:flex;flex-direction:column;align-items:stretch;margin:0 18px 14px;gap:7px;color:#a7b2af}
+ .gl-mobile>small{font:800 10px var(--mono,monospace);letter-spacing:.12em}
+ .gl-mobile .gl-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .gl-mobile button{border:1px solid #53605f;font:800 11px/1.2 var(--jpn,sans-serif);padding:11px 2px;min-height:36px}
+ .gl-mobile button[aria-pressed=true]{border-color:var(--acid,#eaff55);background:#282e2b}
+ html:lang(en) #hero .mobile-quote-name,html:lang(ko) #hero .mobile-quote-name{white-space:normal!important;flex-wrap:wrap;overflow-wrap:anywhere}
+ html:lang(en) #hero .mobile-intro-text,html:lang(ko) #hero .mobile-intro-text{overflow-wrap:anywhere}
+}
+html:lang(en) .dossier-name,html:lang(ko) .dossier-name,html:lang(en) .file-reading,html:lang(ko) .file-reading,html:lang(en) .world-detail-description{overflow-wrap:anywhere}
+html:lang(en) .cast-gallery-name{letter-spacing:0}
