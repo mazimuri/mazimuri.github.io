@@ -32,7 +32,7 @@ function project(doc,lang=language){
  return copy;
 }
 const textOriginal=new WeakMap(),attrOriginal=new WeakMap();
-const attrs=['aria-label','title','placeholder'];
+const attrs=['aria-label','title','placeholder','data-hint'];
 // Runtime-generated interface labels only; content is translated by project().
 const UI='.file-section-label small,.file-empty,.file-reading,.connection-tap-hint,.connection-detail-head small,.connection-detail-go,.sf-action,.sf-empty,.tab-paragraph,.empty,.cast-ost-sr,.world-story-cast-unlinked,.world-story-cast-caption,.world-primary-link b,.world-story-arrow-label,.wd4-side-play,.wd4-brief-kicker,.world-detail-empty,.about-link-pending,#mobileSocialLinks small,#directoryFilterSummary,.v155-action-text small,[data-rs-remain],[data-rs-result],.rs-completion-foot span,.cv-effect svg text,#cbErrorMessage,#cs-note,.cs-lyric-label,[data-cast-privacy] span,[data-cast-privacy] button,#toast';
 function mapAttr(source,lang){
@@ -51,6 +51,7 @@ function translateText(node,staticScan=false){
 }
 function translateAttr(el,name){
  if(!el.hasAttribute(name)||el.closest('[data-cast-language]'))return;
+ if(name==='data-hint'&&!el.matches('button.cs-char-sound'))return;
  const value=el.getAttribute(name),records=attrOriginal.get(el)||{},old=records[name],source=old&&value===old.out?old.source:value;
  if(!ja.test(source))return;
  const next=mapAttr(source,language);if(next!==source||old){records[name]={source,out:next};attrOriginal.set(el,records);if(next!==value)el.setAttribute(name,next)}
