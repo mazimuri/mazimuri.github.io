@@ -4,6 +4,8 @@ const $=id=>document.getElementById(id), $$=q=>[...document.querySelectorAll(q)]
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const validUrl=x=>/^https?:\/\/[^\s]+$/i.test(x||'')?x:'';
 const api=window.CAST_DATA;
+const tr=s=>window.CAST_LANGUAGE?.tr(s)||s;
+let originalDoc=null;
 const MOBILE_MOTION_KEY='cast-signal-mobile-motion';
 function readMobileMotion(){try{const v=localStorage.getItem(MOBILE_MOTION_KEY);return v==='on'||v==='off'?v:null}catch{return null}}
 const storedMobileMotion=matchMedia('(max-width:800px)').matches?readMobileMotion():null;
@@ -138,6 +140,8 @@ const worldBadges=w=>`<span class="world-badges">${worldHasZeta(w)?'<b class="ze
 if(!state.animations)document.body.classList.add('no-motion');
 if(mobileMotionExplicit&&state.animations)document.body.classList.add('mb-motion-opt-in');
 function hydrate(doc,mode){
+ originalDoc=doc;
+ doc=window.CAST_LANGUAGE?.project(doc)||doc;
  state.doc=doc;
  state.people=doc.characters.filter(c=>mode==='draft'||c.published!==false).map((c,i)=>({
  ...c, no:String(i+1).padStart(3,'0'),role:c.type||'',world:(doc.worlds.find(w=>w.id===c.worldIds?.[0])?.title)||'UNASSIGNED',
@@ -235,14 +239,14 @@ function load({animate=true}={}){
  const mobileKind=isMobile?(firstMobile||(!mobileIntroPlayed&&animate)?'full':animate&&mobileLastId!==c.id?'switch':'none'):'none';
  if(isMobile){if(mobileKind!=='none')mobileIntroPlayed=true;mobileLastId=c.id}
  setHeroImage(c,window.CAST_BOOT?.pending?'none':mobileKind);setTheme(c);
- setText('heroRoman',c.roman||c.name||'UNKNOWN');setText('heroRoman2',c.surname||'');$('heroRoman2').hidden=!String(c.surname||'').trim();$('heroCopy').classList.toggle('no-surname',!String(c.surname||'').trim());setText('heroJapanese',c.name||'名前未定');
+ setText('heroRoman',c.roman||c.name||'UNKNOWN');setText('heroRoman2',c.surname||'');$('heroRoman2').hidden=!String(c.surname||'').trim();$('heroCopy').classList.toggle('no-surname',!String(c.surname||'').trim());setText('heroJapanese',c.name||tr('名前未定'));
  setText('heroKicker',`CHARACTER FILE ${c.no} / ${String(state.people.length).padStart(3,'0')}`);setText('heroRole',c.roleJa||c.type||'ORIGINAL CHARACTER');
  const species=String(c.species||'').trim(),gender=String(c.gender||'').trim();$('heroCoreData').hidden=!(species||gender);$('heroSpeciesWrap').hidden=!species;$('heroGenderWrap').hidden=!gender;setText('heroSpecies',species);setText('heroGender',gender);
  setText('heroHook',c.hook||'');const voice=String(c.quote||'').trim(),bio=String(c.intro||'').trim();
  $('heroVoiceBlock').hidden=!voice;$('heroBioBlock').hidden=!bio;$('heroIntel').hidden=!(voice||bio);setText('heroVoice',voice);setText('heroBio',bio);cancelIntroWheelAnimation($('heroBio'));$('heroBio').scrollTop=0;requestAnimationFrame(updateIntroScrollIndicator);$('heroCopy').classList.toggle('has-voice',!!voice);$('heroCopy').classList.toggle('has-bio',!!bio);$('heroNew').hidden=!isNew(c);setText('heroNumber',String(state.index+1).padStart(2,'0'));setText('ghostName',c.roman||'SIGNAL');
- setText('mobileQuoteName',c.name||'名前未定');setText('mobileQuoteText',voice);
+ setText('mobileQuoteName',c.name||tr('名前未定'));setText('mobileQuoteText',voice);
  $('mobileQuote').classList.toggle('no-quote',!voice);
- setText('mobileIntroText',bio||'紹介文は準備中です。');setText('mobileIntroNumber',c.no+' / CHARACTER FILE');
+ setText('mobileIntroText',bio||tr('紹介文は準備中です。'));setText('mobileIntroNumber',c.no+' / CHARACTER FILE');
  cancelIntroWheelAnimation($('mobileIntroText'));$('mobileIntroText').scrollTop=0;requestAnimationFrame(updateMobileIntroProgress);
  setText('heroMeta',`${c.playable?'PLAYABLE / zeta':'SHOWCASE'} / ${c.world}  ●  ${c.no}`);setText('sideDash',c.deco+' / SYSTEM READY');
  const mobilePos={x:0,y:0,zoom:1,...(c.mobileArtPosition||{})};for(const [k,v] of Object.entries({x:(Number(mobilePos.x)||0)+'%',y:(Number(mobilePos.y)||0)+'%',zoom:Number(mobilePos.zoom)||1}))$('heroArt').style.setProperty('--mobile-art-'+k,v);setText('mobileFileStamp',c.no);setText('mobileCastTotal',String(state.people.length).padStart(2,'0'));fitMobileTitle();
@@ -292,7 +296,7 @@ function relationPanel(c){
  const worlds=(c.worldIds||[]).map(id=>state.doc.worlds.find(w=>w.id===id)).filter(Boolean);
  if(!relationships.length&&!worlds.length)return '';
  const faces=relationships.map(({rel,char})=>{
-   const relation=String(rel.type||'関連キャラ').trim();
+   const relation=String(rel.type||tr('関連キャラ')).trim();
    const more=String(rel.detail||'').trim();
    const explanation=[relation,more].filter(Boolean).join(' / ');
    return `<button class="connection-avatar" type="button" data-related-id="${esc(char.id)}" data-connection-name="${esc(char.name)}" data-connection-type="${esc(relation)}" data-connection-detail="${esc(more)}" style="--avatar-accent:${esc(char.colors?.accent||'#d5dfd9')}" aria-label="${esc(char.name)} — ${esc(explanation)}。関係性を見る / プロフィールへ移動" aria-expanded="false">
@@ -313,8 +317,8 @@ function renderDossier(){const c=cur();if(!c)return;
  $$('.dossier-tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===state.tab)));
  const box=$('dossierContent');box.style.animation='none';void box.offsetWidth;box.style.animation='';
  if(state.tab==='profile'){
- const basic=[['TYPE',c.roleJa||c.role],['種族',c.species],['性別',c.gender]].filter(f=>String(f[1]||'').trim());
- const secondary=[['年齢',c.age],['身長',c.height]].filter(f=>String(f[1]||'').trim());
+ const basic=[['TYPE',c.roleJa||c.role],[tr('種族'),c.species],[tr('性別'),c.gender]].filter(f=>String(f[1]||'').trim());
+ const secondary=[[tr('年齢'),c.age],[tr('身長'),c.height]].filter(f=>String(f[1]||'').trim());
  const extraFields=(c.fields||[]).filter(f=>f.label&&f.value),tags=(c.tags||[]);
  box.innerHTML=`<div class="file-profile-v59 file-profile-v592 file-profile-v593">
    <div class="file-profile-top mono"><span>PERSONAL FILE / ${esc(c.no)}</span><span>IDENTITY VERIFIED</span></div>
@@ -329,7 +333,7 @@ function renderDossier(){const c=cur();if(!c)return;
    </section>
    <section class="file-profile-section file-personality">
      <div class="file-section-label mono"><b>02</b><span>PERSONALITY <small>人物像</small></span></div>
-     <p class="file-reading">${esc(c.personality||'設定準備中')}</p>
+     <p class="file-reading">${esc(c.personality||tr('設定準備中'))}</p>
    </section>
    ${relationPanel(c)}
    ${tags.length?`<section class="file-profile-section file-keywords"><div class="file-section-label mono"><b>04</b><span>KEYWORDS <small>タグ</small></span></div><div class="file-tags">${tags.map(t=>`<span># ${esc(t)}</span>`).join('')}</div></section>`:''}
@@ -341,12 +345,12 @@ function renderDossier(){const c=cur();if(!c)return;
  const key=u=>{const id=isZeta(u)?storyPlotId(u):'';if(id)return 'zeta:'+id;try{return new URL(u).href}catch{return u}};
  const ext=u=>`href="${esc(u)}" target="_blank" rel="noopener noreferrer"`;
  const fmt=n=>String(n).padStart(2,'0');
- const cards=works.map((t,i)=>{const u=validUrl(t.url);if(u)seen.add(key(u));const tag=u?'a':'div';return `<${tag} class="sf-story-card${u?'':' pending'}" ${u?ext(u):''}><span class="sf-file-no">${fmt(i+1)}</span><span class="sf-copy"><small>${u?(isZeta(u)?'ZETA / PLAYABLE STORY':'STORY / EXTERNAL'):'STORY / ARCHIVE'}</small><strong>${esc(t.title)}</strong></span><span class="sf-action">${u?(isZeta(u)?'zetaで遊ぶ':'作品を見る'):'リンクなし'}<b>${u?'↗':'—'}</b></span></${tag}>`}).join('');
+ const cards=works.map((t,i)=>{const u=validUrl(t.url);if(u)seen.add(key(u));const tag=u?'a':'div';return `<${tag} class="sf-story-card${u?'':' pending'}" ${u?ext(u):''}><span class="sf-file-no">${fmt(i+1)}</span><span class="sf-copy"><small>${u?(isZeta(u)?'ZETA / PLAYABLE STORY':'STORY / EXTERNAL'):'STORY / ARCHIVE'}</small><strong>${esc(t.title)}</strong></span><span class="sf-action">${u?(isZeta(u)?tr('zetaで遊ぶ'):tr('作品を見る')):tr('リンクなし')}<b>${u?'↗':'—'}</b></span></${tag}>`}).join('');
  const links=(c.links||[]).filter(l=>{const u=validUrl(l?.url);if(!u||seen.has(key(u)))return false;seen.add(key(u));return true});
  const worlds=(c.worldIds||[]).map(worldById).filter(Boolean);
  const head=(title,sub,meta='')=>`<div class="sf-section-head"><h2>${title} <i>${sub}.</i></h2>${meta?'<small>'+meta+'</small>':''}</div>`;
  box.innerHTML=`<div class="sf-story-view"><div class="tab-kicker">02 / APPEARANCE HISTORY &amp; ACCESS</div>${head('STORY','FILES',fmt(works.length)+' REGISTERED<br>APPEARING WORKS')}<div class="sf-story-list">${cards||'<p class="sf-empty">登録された作品はありません。</p>'}</div>${links.length?head('OTHER','LINKS')+'<div class="sf-external">'+links.map(l=>`<a ${ext(l.url)}><span>EXTERNAL</span><strong>${esc(l.label||l.url)}</strong><b>↗</b></a>`).join('')+'</div>':''}${worlds.length?head('WORLD','FILE')+'<div class="sf-external">'+worlds.map(w=>`<button type="button" data-related-world="${esc(w.id)}"><span>WORLD</span><strong>${esc(w.title)}</strong><b>↗</b></button>`).join('')+'</div>':''}<div class="sf-share-row"><button type="button" class="sf-share" id="copyLink">⧉ COPY CHARACTER URL</button></div></div>`;
- $('copyLink').onclick=async()=>{const url=new URL('https://mazimuri.github.io/');url.hash='char/'+c.id+'/profile';try{await navigator.clipboard.writeText(url.href);toast('URLをコピーしました')}catch{window.prompt('このURLをコピー',url.href)}};
+ $('copyLink').onclick=async()=>{const base=new URL('https://mazimuri.github.io/'),url=window.CAST_LANGUAGE?.share(base.href)||base;url.hash='char/'+c.id+'/profile';try{await navigator.clipboard.writeText(url.href);toast(tr('URLをコピーしました'))}catch{window.prompt(tr('このURLをコピー'),url.href)}};
  } else if(state.tab==='gallery'){
  const art=[{image:c.artwork,caption:'MAIN VISUAL'},...(c.gallery||[])].filter(x=>x.image);
  galleryState.items=art;galleryState.focus=Math.max(0,Math.min(galleryState.focus,art.length-1));
@@ -395,11 +399,11 @@ function orderDirectory(items,sortMode,newOnly,isNew){
 function renderDirectory({resetScroll=false}={}){
  const query=searchNormalize($('search').value),terms=query.split(' ').filter(Boolean);
  let items=state.people.filter(c=>(state.filter==='all'||(state.filter==='playable'?c.playable:!c.playable))&&(!state.world||c.worldIds?.includes(state.world)));
- if(terms.length)items=items.filter(c=>{const hay=searchNormalize([c.name,c.reading,c.aliases,c.roman,c.surname,c.world,c.roleJa,c.type,...(c.works||[]),...(c.tags||[])].join(' '));return terms.every(term=>hay.includes(term))});
+ if(terms.length)items=items.filter(c=>{const hay=searchNormalize([c.name,c.reading,c.aliases,c.roman,c.surname,c.world,c.roleJa,c.type,c._castSearch,...(c.works||[]),...(c.tags||[])].join(' '));return terms.every(term=>hay.includes(term))});
  items=orderDirectory(items,state.directorySort,state.directoryNewOnly,isNew);
  $('directoryNewOnly')?.setAttribute('aria-pressed',String(state.directoryNewOnly));
  if($('directorySort'))$('directorySort').value=state.directorySort;
- const summary=$('directoryFilterSummary');if(summary)summary.textContent=[state.directoryNewOnly?'NEW ONLY':'',state.filter==='playable'?'zeta':state.filter==='showcase'?'紹介のみ':'',query?'SEARCH':''].filter(Boolean).join(' / ');
+ const summary=$('directoryFilterSummary');if(summary)summary.textContent=[state.directoryNewOnly?'NEW ONLY':'',state.filter==='playable'?'zeta':state.filter==='showcase'?tr('紹介のみ'):'',query?'SEARCH':''].filter(Boolean).join(' / ');
  setText('directoryCount',`${String(items.length).padStart(2,'0')} FILES MATCH`);
  setText('allcastDeckTotal',`${String(items.length).padStart(2,'0')} / CHARACTER FILES`);
  const el=$('directoryItems');el.classList.toggle('directory-gallery',state.directoryView==='gallery');el.classList.toggle('directory-detail',state.directoryView==='detail');
@@ -424,7 +428,7 @@ function renderWorlds(){
    const group=state.people.filter(c=>c.worldIds?.includes(w.id));
    const num=String(i+1).padStart(2,'0');
    const count=Array.isArray(w.stories)?w.stories.filter(s=>s.title?.trim()).length:0;
-   const cardCopy=String(w.cardTeaser||'').trim()||w.summary||w.subtitle||'世界観の紹介は準備中です。';
+   const cardCopy=String(w.cardTeaser||'').trim()||w.summary||w.subtitle||tr('世界観の紹介は準備中です。');
    const motif=w.image?'art':(/零号|研究|施設|RESEARCH|LAB|DARK FANTASY/i.test(String(w.title||'')+' '+String(w.category||''))?'research':'unassigned');
    const art=w.image?`<img class="ws5-backdrop" src="${esc(w.image)}" alt="" loading="${i<3?'eager':'lazy'}"><img class="ws5-art" src="${esc(w.image)}" alt="" loading="${i<3?'eager':'lazy'}" style="${esc(worldImageStyle(w,'select'))}">`:'';
    const placeholder=motif==='research'?'<span class="ws5-motif" aria-hidden="true">R0</span><span class="ws5-warning" aria-hidden="true"></span>':motif==='unassigned'?'<span class="ws5-motif" aria-hidden="true"><b>+</b><small>UNASSIGNED</small></span>':'';
@@ -445,11 +449,11 @@ function storyTitleKey(title){
  return String(title||'').trim().replace(/[\s\u3000。、．.!！?？♡♥]+$/g,'').replace(/[\s\u3000]+/g,'').toLocaleLowerCase();
 }
 function storyParticipants(t, group){
- const storyId=storyPlotId(t.url),key=storyTitleKey(t.title);
+ const storyId=storyPlotId(t.url),key=storyTitleKey(t._castSourceTitle??t.title);
  return group.filter(c=>(c.workRecords||[]).some(work=>{
    const workId=storyPlotId(work.url);
    if(storyId&&workId)return storyId===workId;
-   return (!storyId||!workId)&&Boolean(key)&&storyTitleKey(work.title)===key;
+   return (!storyId||!workId)&&Boolean(key)&&storyTitleKey(work._castSourceTitle??work.title)===key;
  }));
 }
 function storyCastMarkup(t,group){
@@ -470,12 +474,12 @@ function renderWorldDetail(){
  const linkBlock=mainLink&&!mainAlready?`<a class="world-primary-link" href="${esc(mainLink)}" target="_blank" rel="noopener noreferrer"><span>↗ MAIN / WORLD LINK</span><b>登録した作品URLへ進む</b></a>`:'';
  const heroImage=w.image?`<img src="${esc(w.image)}" alt="" class="world-detail-art" style="${esc(worldImageStyle(w,'detail'))}">`:'';
  const safeAccent=/^#[0-9a-f]{6}$/i.test(w.accent)?w.accent:'#eafa42';
- const realMain=stories.some(t=>/\bMAIN\b/i.test(t.label||''));
+ const realMain=stories.some(t=>/\bMAIN\b/i.test(t._castSourceLabel??t.label??''));
  const storyCards=stories.map((t,i)=>{
    const href=validUrl(t.url);
    const external=href?`href="${esc(href)}" target="_blank" rel="noopener noreferrer"`:'';
-   const isMain=/\bMAIN\b/i.test(t.label||'')||(!realMain&&i===0);
-   const action=href?(/zeta-ai\.io/i.test(href)?'zetaで遊ぶ':'作品を見る'):'準備中';
+   const isMain=/\bMAIN\b/i.test(t._castSourceLabel??t.label??'')||(!realMain&&i===0);
+   const action=href?(/zeta-ai\.io/i.test(href)?tr('zetaで遊ぶ'):tr('作品を見る')):tr('準備中');
    const name=`<span class="world-story-num mono">${String(i+1).padStart(2,'0')}</span><span class="world-story-info"><small class="mono">${esc(t.label||'STORY')}</small><b>${esc(t.title)}</b>${t.description?`<p>${esc(t.description)}</p>`:''}</span>`;
    if(isMain){
      return `<article class="world-story-entry wd4-main-story"><${href?'a':'div'} class="world-story-item ${href?'clickable':'pending'}" ${external}>${name}<span class="world-story-arrow"><span class="world-story-arrow-label">${action}</span><span aria-hidden="true">${href?'↗':'—'}</span></span></${href?'a':'div'}><div class="world-story-cast">${storyCastMarkup(t,group)}</div></article>`;
@@ -494,7 +498,7 @@ function renderWorldDetail(){
     </div>
     <div class="wd4-brief">
       <div class="wd4-brief-kicker mono">WORLD INTELLIGENCE / 世界観の説明</div>
-      <div class="wd4-description" data-short="${String((w.summary||'').length<110)}">${esc(w.summary||'世界観の詳細は準備中です。')}</div>
+      <div class="wd4-description" data-short="${String((w.summary||'').length<110)}">${esc(w.summary||tr('世界観の詳細は準備中です。'))}</div>
       <div class="wd4-stats mono">${stories.length?`<span><b>${String(stories.length).padStart(2,'0')}</b> STORY FILES</span>`:''}<span><b>${String(group.length).padStart(2,'0')}</b> CONNECTED CAST</span></div>
     </div>
    </section>
@@ -637,7 +641,7 @@ function syncSelectWorldReturn(){
 function syncWorldReturn(){
  const button=$('dossier')?.querySelector('.dossier-head [data-close]');if(!button)return;
  button.textContent='BACK TO SELECT ×';
- button.setAttribute('aria-label','キャラ選択に戻る');
+ button.setAttribute('aria-label',tr('キャラ選択に戻る'));
  button.classList.remove('context-world-return');
 }
 function returnToOriginWorld(){
@@ -656,7 +660,23 @@ function onRoute(alreadyLoaded=false){if(document.body.classList.contains('admin
  }state.returnWorldId='';state.returnWorldScroll=0;if(parts[0]==='world'&&worldById(parts[1])){state.world=parts[1];open('worldDetailPanel',false);return}if(path==='index'){state.world='';state.filter='all';open('directory',false);return}if(path==='worlds'){open('worldsPanel',false);return}if(path==='about'){open('aboutPanel',false);return}close(false)}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(state.timer);state.timer=setTimeout(()=>el.classList.remove('show'),3600)}
 function refresh(mode='published',previewDoc=null,initial=false){const id=cur()?.id;state.mode=mode;hydrate(mode==='draft'?(previewDoc||api.getDraft()):api.getPublished(),mode);state.index=Math.max(0,state.people.findIndex(c=>c.id===id));if(initial&&mode==='published'&&!location.hash&&window.CAST_DISCOVERY){const first=window.CAST_DISCOVERY.initial(state.people,state.doc?.site||{});if(first)state.index=Math.max(0,state.people.findIndex(c=>c.id===first.id))}const routeId=location.hash.slice(1).split('/');if(routeId[0]==='char'){try{const i=state.people.findIndex(c=>c.id===decodeURIComponent(routeId[1]||''));if(i>=0)state.index=i}catch{}}if(!state.people.length)state.index=0;close(false);load({animate:false});renderAbout();onRoute(true);$('draftIndicator').hidden=mode!=='draft';window.dispatchEvent(new Event('cast-sound-refresh'));}
-window.CAST_PUBLIC={refresh,openCharacter:id=>choose(id,{detail:true}),selectCharacter:id=>choose(id),toast,getSoundContext:()=>({doc:state.doc,mode:state.mode,id:cur()?.id})};
+function changeLanguage(){
+ if(!originalDoc||state.mode!=='published')return;
+ const currentId=cur()?.id,panel=state.panel;
+ const scrollIds=['heroBio','mobileIntroText','dossierContent','directoryItems','worldDetailContent','worldCards','aboutPanel','worldsPanel'];
+ const positions=scrollIds.map(id=>[id,$(id)?.scrollTop||0]);
+ hydrate(originalDoc,state.mode);
+ state.index=Math.max(0,state.people.findIndex(c=>c.id===currentId));
+ hideConnectionTooltip();
+ load({animate:false});
+ if(panel==='directory')renderDirectory();
+ if(panel==='worldsPanel')renderWorlds();
+ if(panel==='worldDetailPanel')renderWorldDetail();
+ renderAbout();setNav();
+ for(const [id,top] of positions){const el=$(id);if(el)el.scrollTop=top}
+ window.dispatchEvent(new Event('cast-sound-refresh'));
+}
+window.CAST_PUBLIC={refresh,changeLanguage,openCharacter:id=>choose(id,{detail:true}),selectCharacter:id=>choose(id),toast,getSoundContext:()=>({doc:state.doc,mode:state.mode,id:cur()?.id})};
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(!a)return;try{const u=new URL(a.href);if(!/(^|\.)zeta-ai\.io$/i.test(u.hostname))return;if(state.panel==='dossier'&&a.closest('#dossier')&&cur())window.CAST_ANALYTICS?.emit('zeta_char',cur().id);else if(state.panel==='worldDetailPanel'&&a.closest('#worldDetailPanel')&&state.world)window.CAST_ANALYTICS?.emit('zeta_world',state.world);else if(a.closest('#aboutLinks,#footerSocial,#mobileSocialLinks'))window.CAST_ANALYTICS?.emit('zeta_site','site');}catch{}},true);
 const connectionTooltip=$('connectionTooltip');
 let activeConnection=null;
@@ -665,7 +685,7 @@ function showConnectionTooltip(el){
  if(mobileFrame()||!el?.classList.contains('connection-avatar'))return;
  activeConnection=el;
  $('connectionTooltipName').textContent=el.dataset.connectionName||'';
- $('connectionTooltipRelation').textContent=el.dataset.connectionType||'関連キャラ';
+ $('connectionTooltipRelation').textContent=el.dataset.connectionType||tr('関連キャラ');
  const note=$('connectionTooltipDetail');note.textContent=el.dataset.connectionDetail||'';
  note.hidden=!note.textContent;
  connectionTooltip.hidden=false;connectionTooltip.setAttribute('aria-hidden','false');
@@ -693,7 +713,7 @@ function toggleConnectionDetail(rel){
  const wasOpen=rel.getAttribute('aria-expanded')==='true';closeConnectionDetail();if(wasOpen)return;
  rel.setAttribute('aria-expanded','true');panel.hidden=false;
  const note=rel.dataset.connectionDetail;
- panel.innerHTML=`<div class="connection-detail-head"><div><small>CONNECTION FILE / 関係性</small><strong>${esc(rel.dataset.connectionName)}</strong></div><button type="button" class="connection-detail-close" data-close-connection aria-label="関係性を閉じる">×</button></div><span class="connection-detail-type">${esc(rel.dataset.connectionType||'関連キャラ')}</span>${note?`<p class="connection-detail-note">${esc(note)}</p>`:''}<button type="button" class="connection-detail-go" data-connection-go="${esc(rel.dataset.relatedId)}">プロフィールを見る <b>↗</b></button>`;
+ panel.innerHTML=`<div class="connection-detail-head"><div><small>CONNECTION FILE / 関係性</small><strong>${esc(rel.dataset.connectionName)}</strong></div><button type="button" class="connection-detail-close" data-close-connection aria-label="関係性を閉じる">×</button></div><span class="connection-detail-type">${esc(rel.dataset.connectionType||tr('関連キャラ'))}</span>${note?`<p class="connection-detail-note">${esc(note)}</p>`:''}<button type="button" class="connection-detail-go" data-connection-go="${esc(rel.dataset.relatedId)}">プロフィールを見る <b>↗</b></button>`;
 }
 window.addEventListener('resize',()=>{if(!mobileFrame())closeConnectionDetail()});
 $('dossierContent').addEventListener('click',e=>{
@@ -779,7 +799,7 @@ $('directoryItems').addEventListener('click',e=>{const b=e.target.closest('[data
 $('directoryItems').addEventListener('scroll',updateAllCastRosterFooter,{passive:true});
 window.addEventListener('resize',updateAllCastRosterFooter,{passive:true});
 $$('[data-directory-view]').forEach(b=>b.addEventListener('click',()=>{state.directoryView=b.dataset.directoryView;renderDirectory({resetScroll:true})}));
-$('copySignalTag').addEventListener('click',()=>{const tag=communityTag();if(navigator.clipboard?.writeText)navigator.clipboard.writeText(tag).then(()=>toast('投稿用タグをコピーしたよ')).catch(()=>window.prompt('投稿用タグをコピー',tag));else window.prompt('投稿用タグをコピー',tag)});
+$('copySignalTag').addEventListener('click',()=>{const tag=communityTag();if(navigator.clipboard?.writeText)navigator.clipboard.writeText(tag).then(()=>toast(tr('投稿用タグをコピーしたよ'))).catch(()=>window.prompt(tr('投稿用タグをコピー'),tag));else window.prompt(tr('投稿用タグをコピー'),tag)});
 $('worldCards').addEventListener('click',e=>{const b=e.target.closest('[data-world]');if(b)openWorld(b.dataset.world)});
 $('worldDetailBack').onclick=()=>open('worldsPanel');
 $('worldDetailContent').addEventListener('click',e=>{
@@ -898,7 +918,7 @@ if(window.CAST_BOOT?.pending){
 // Image viewer: full image, no crop, next/prev navigation, escape to close.
 function lightboxShow(){
  const item=galleryState.items[galleryState.index];if(!item)return;
- $('lightboxImage').src=item.image;$('lightboxImage').alt=item.caption||cur()?.name||'ギャラリー画像';
+ $('lightboxImage').src=item.image;$('lightboxImage').alt=item.caption||cur()?.name||tr('ギャラリー画像');
  setText('lightboxCaption',item.caption||'ARTWORK');
  setText('lightboxCount',`${String(galleryState.index+1).padStart(2,'0')} / ${String(galleryState.items.length).padStart(2,'0')}`);
  $('lightboxPrev').disabled=galleryState.items.length<2;
