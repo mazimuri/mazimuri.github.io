@@ -10,8 +10,8 @@ function resolve(doc,c){
  if(!doc||!c)return [];
  const stories=(doc.worlds||[]).filter(w=>(c.worldIds||[]).includes(w.id)).flatMap(w=>w.stories||[]).map(s=>({...s,plot:plot(s.url)})).filter(s=>s.plot);
  const found=new Map();
- function add(p,s){if(!p)return;const label=String(s?.label||'').trim();const prev=found.get(p.id);if(!prev)found.set(p.id,{id:p.id,url:p.url,label,main:isMain(label)});else if(!prev.label&&label){prev.label=label;prev.main=isMain(label)}}
- for(const raw of c.works||[]){const w=typeof raw==='string'?{title:raw}:raw||{},p=plot(w.url);if(p){add(p,stories.find(s=>s.plot.id===p.id));continue}if(String(w.url||'').trim())continue;const k=titleKey(w.title),matches=k?stories.filter(s=>titleKey(s.title)===k):[];if(matches.length&&new Set(matches.map(s=>s.plot.id)).size===1)add(matches[0].plot,matches[0])}
+ function add(p,s){if(!p)return;const label=String(s?.label||'').trim(),main=isMain(s?._castSourceLabel??label);const prev=found.get(p.id);if(!prev)found.set(p.id,{id:p.id,url:p.url,label,main});else if(!prev.label&&label){prev.label=label;prev.main=main}}
+ for(const raw of c.works||[]){const w=typeof raw==='string'?{title:raw}:raw||{},p=plot(w.url);if(p){add(p,stories.find(s=>s.plot.id===p.id));continue}if(String(w.url||'').trim())continue;const k=titleKey(w._castSourceTitle??w.title),matches=k?stories.filter(s=>titleKey(s._castSourceTitle??s.title)===k):[];if(matches.length&&new Set(matches.map(s=>s.plot.id)).size===1)add(matches[0].plot,matches[0])}
  for(const l of c.links||[]){const p=plot(l?.url);if(p)add(p,stories.find(s=>s.plot.id===p.id))}
  const items=[...found.values()].sort((a,b)=>Number(b.main)-Number(a.main));
  const counts=new Map(),used=new Map();for(const i of items)if(i.label)counts.set(i.label.toUpperCase(),(counts.get(i.label.toUpperCase())||0)+1);
