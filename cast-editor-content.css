@@ -1,0 +1,9 @@
+/* Private editor only; public layout is unchanged. */
+.admin-news-rowhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.admin-news-rowhead h3{margin:0!important;display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.admin-news-status{font-size:11px;letter-spacing:.02em;color:#eafa42;border:1px solid #536148;padding:3px 7px}
+.admin-news-publish{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:#dce0d8;cursor:pointer}
+.admin-news-publish input{width:auto!important;accent-color:#eafa42}
+.admin-news-entry input[type="date"]{color-scheme:dark}
+.admin-news-entry .form-field input,.admin-news-entry .form-field select{max-width:100%;min-width:0}
+@media(max-width:700px){.admin-news-entry .form-grid{grid-template-columns:1fr}}
