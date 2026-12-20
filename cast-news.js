@@ -10,25 +10,25 @@ const copy={
 };
 const lang=()=>window.CAST_LANGUAGE?.language||document.documentElement.lang||'ja';
 const word=k=>(copy[lang()]||copy.ja)[k]||k;
-const title=(entry,l=lang())=>typeof entry.title==='string'?entry.title:String(entry.title?.[l]||entry.title?.ja||entry.title?.en||'');
-const normalize=items=>Array.isArray(items)?items.filter(e=>e&&typeof e.id==='string'&&e.id&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&title(e,'ja').trim()).map(e=>({...e,category:cats.includes(e.category)&&e.category!=='all'?e.category:'site'})).sort((a,b)=>b.date.localeCompare(a.date)):[];
-const keyOf=e=>e?JSON.stringify([e.id,e.date,e.version??null]):'';
-const shouldShow=(latest,dismissed)=>!!latest&&keyOf(latest)!==dismissed;
+const title=(entry,l=lang())=>typeof entry.title==='string'?(window.CAST_LOCALIZATION?.localized(entry,'title',l)??entry.title):String(entry.title?.[l]||entry.title?.ja||entry.title?.en||'');
+const normalize=items=>Array.isArray(items)?items.filter(e=>e&&e.published!==false&&typeof e.id==='string'&&e.id&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&title(e,'ja').trim()).map(e=>({...e,category:cats.includes(e.category)&&e.category!=='all'?e.category:'site'})).sort((a,b)=>b.date.localeCompare(a.date)):[];
+const keyOf=e=>e?JSON.stringify([e.id,e.version??null]):'';
+const normalizeKey=value=>{try{const k=JSON.parse(value);return Array.isArray(k)&&k.length===3?JSON.stringify([k[0],k[2]]):value}catch{return value}};
+const shouldShow=(latest,dismissed)=>!!latest&&keyOf(latest)!==normalizeKey(dismissed);
 const $=id=>document.getElementById(id);
-let fallback=[],supplied=null,entries=[],filter='all',dismissed='';
+let fallback=window.CAST_SITE_CONTENT?.fallbackNews()||[],supplied=null,entries=[],filter='all',dismissed='',preview=false,previewDismissed='';
 try{dismissed=localStorage.getItem(KEY)||''}catch{}
 const noMotion=()=>document.body.classList.contains('no-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
 function dismiss(){
  if(!entries[0])return;
- dismissed=keyOf(entries[0]);
- try{localStorage.setItem(KEY,dismissed)}catch{}
+ if(preview)previewDismissed=keyOf(entries[0]);else{dismissed=keyOf(entries[0]);try{localStorage.setItem(KEY,dismissed)}catch{}}
  renderNotice();
 }
 function renderNotice(){
  const n=$('castNewsNotice'),latest=entries[0];
  if(!n)return;
  const boot=$('castBoot');
- n.hidden=!!(boot&&!boot.hidden)||!shouldShow(latest,dismissed);
+ n.hidden=!!(boot&&!boot.hidden)||!shouldShow(latest,preview?previewDismissed:dismissed);
  if(latest){$('castNewsNoticeText').textContent=title(latest);$('castNewsJump').title=title(latest)}
 }
 function row(entry){
@@ -53,7 +53,7 @@ function render(){
  list('castNewsArchive',filter==='all'?entries:entries.filter(e=>e.category===filter));
  renderNotice();
 }
-function setEntries(items){supplied=Array.isArray(items)?items:null;render()}
+function setEntries(items,{draft=false}={}){if(draft&&!preview)previewDismissed='';preview=draft;supplied=Array.isArray(items)?items:null;render()}
 function openArchive(){filter='all';render();const sc=$('castNewsScroll');if(sc)sc.scrollTop=0}
 function scrollTop(){window.scrollTo({top:0,behavior:noMotion()?'instant':'smooth'})}
 function init(){
@@ -72,8 +72,9 @@ function init(){
  for(const item of toc.querySelectorAll('button'))item.classList.toggle('current',item===b);
  });}
  render();
- fetch('content/news.json?v=1.0.0',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('news unavailable');return r.json()}).then(items=>{fallback=normalize(items);render()}).catch(()=>{});
+ if(!fallback.length)fetch('content/news.json?v=1.0.0',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('news unavailable');return r.json()}).then(items=>{fallback=normalize(items);render()}).catch(()=>{});
 }
 window.CAST_NEWS={setEntries,openArchive,scrollTop,render,shouldShow,keyOf,normalize};
 init();
 })();
+
