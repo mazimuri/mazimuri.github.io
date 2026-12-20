@@ -1,0 +1,32 @@
+[
+  {
+    "id": "2026-12-21-about-news",
+    "date": "2026-12-21",
+    "category": "site",
+    "title": {
+      "ja": "サイト案内をリニューアルし、更新情報を追加しました。",
+      "en": "The site guide has been redesigned and a news section added.",
+      "ko": "사이트 안내를 개편하고 업데이트 소식을 추가했습니다."
+    }
+  },
+  {
+    "id": "2026-12-18-theme-tips",
+    "date": "2026-12-18",
+    "category": "music",
+    "title": {
+      "ja": "テーマ曲ボタンの操作説明が言語切替に対応しました。",
+      "en": "Theme song button tooltips now follow the selected language.",
+      "ko": "테마곡 버튼의 조작 안내가 언어 전환을 지원합니다."
+    }
+  },
+  {
+    "id": "2026-12-18-localization",
+    "date": "2026-12-18",
+    "category": "site",
+    "title": {
+      "ja": "サイトが日本語・英語・韓国語の表示に対応しました。",
+      "en": "The site now supports Japanese, English, and Korean.",
+      "ko": "사이트가 일본어, 영어, 한국어 표시를 지원합니다."
+    }
+  }
+]
