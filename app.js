@@ -141,7 +141,7 @@ if(!state.animations)document.body.classList.add('no-motion');
 if(mobileMotionExplicit&&state.animations)document.body.classList.add('mb-motion-opt-in');
 function hydrate(doc,mode){
  originalDoc=doc;
- window.CAST_NEWS?.setEntries(doc.site?.news);
+ window.CAST_NEWS?.setEntries(doc.site?.news,{draft:mode==='draft'});
  doc=window.CAST_LANGUAGE?.project(doc)||doc;
  state.doc=doc;
  state.people=doc.characters.filter(c=>mode==='draft'||c.published!==false).map((c,i)=>({
@@ -593,6 +593,7 @@ function renderAbout(){
  // Legacy FA-only tag guidance is superseded by the shared community channel above.
  const legacyFaHint='投稿するときは専用FAタグ（設定している場合）を使ってもらえると嬉しいです。';
  setText('aboutFans',String(t.fanPolicy||'').replace(legacyFaHint,'').trim());
+ window.CAST_ABOUT_STUDY?.setSite(t);
  const tag=communityTag();
  setText('aboutSignalTag',tag);
  $('aboutSignalSearch').href='https://x.com/search?q='+encodeURIComponent(tag)+'&f=live';
@@ -677,7 +678,7 @@ function changeLanguage(){
  for(const [id,top] of positions){const el=$(id);if(el)el.scrollTop=top}
  window.dispatchEvent(new Event('cast-sound-refresh'));
 }
-window.CAST_PUBLIC={refresh,changeLanguage,openCharacter:id=>choose(id,{detail:true}),selectCharacter:id=>choose(id),toast,getSoundContext:()=>({doc:state.doc,mode:state.mode,id:cur()?.id})};
+window.CAST_PUBLIC={refresh,changeLanguage,openSection:name=>{if(['about','news'].includes(name))open(name==='about'?'aboutPanel':'newsPanel')},openCharacter:id=>choose(id,{detail:true}),selectCharacter:id=>choose(id),toast,getSoundContext:()=>({doc:state.doc,mode:state.mode,id:cur()?.id})};
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(!a)return;try{const u=new URL(a.href);if(!/(^|\.)zeta-ai\.io$/i.test(u.hostname))return;if(state.panel==='dossier'&&a.closest('#dossier')&&cur())window.CAST_ANALYTICS?.emit('zeta_char',cur().id);else if(state.panel==='worldDetailPanel'&&a.closest('#worldDetailPanel')&&state.world)window.CAST_ANALYTICS?.emit('zeta_world',state.world);else if(a.closest('#aboutLinks,#footerSocial,#mobileSocialLinks'))window.CAST_ANALYTICS?.emit('zeta_site','site');}catch{}},true);
 const connectionTooltip=$('connectionTooltip');
 let activeConnection=null;
@@ -959,4 +960,5 @@ document.addEventListener('keydown',e=>{
 },true);
 
 });
+
 
