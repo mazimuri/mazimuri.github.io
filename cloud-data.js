@@ -109,6 +109,7 @@
       c.relationships=(c.relationships||[]).filter(r=>r.targetId!==c.id && visibleCharIds.has(r.targetId));
     });
     if(out.site?.completion&&out.site.completion.mode!=='custom')out.site.completion.image='';
+    if(Array.isArray(out.site?.news))out.site.news=out.site.news.filter(item=>item?.published!==false);
     out.characters=chars;
     out.worlds=worlds;
     const visibleTags=new Set(chars.flatMap(c=>c.tagIds||[]));
@@ -602,3 +603,4 @@
     return true;
   })().catch(err=>{showStatus('設定を確認してください：'+(err.message||String(err)));console.error(err);throw err});
 })();
+
