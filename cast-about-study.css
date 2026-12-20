@@ -159,3 +159,8 @@ body.no-motion #aboutPanel .as-page *{animation:none!important;transition:none!i
 #aboutPanel .as-page .as-text-link{color:var(--signal)}
 #aboutPanel .as-page .as-policy li{overflow-wrap:anywhere}
 #aboutPanel .as-signal-box>div:first-child{min-width:0;overflow-wrap:anywhere}
+/* Neutralize legacy directory heading treatments so Study 01 stays exact. */
+#aboutPanel .as-section-heading h2 span{color:inherit}
+#aboutPanel .as-connect h2 i{font-style:italic;-webkit-text-stroke:0 transparent;color:var(--signal)}
+/* The existing privacy/analytics notice remains visible below both links. */
+#aboutPanel .as-connections > :not(a){grid-column:1/-1}
