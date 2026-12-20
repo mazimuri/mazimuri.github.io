@@ -75,10 +75,11 @@ function visible(on){$('admin').hidden=!on;document.body.classList.toggle('admin
 function enter(){visible(true);render()}
 function exit(){if(soundBusy||previewBusy)return;visible(false);pub.refresh('published')}
 let previewBusy=false;
-async function preview(id=state.section==='characters'?selected()?.id:null){if(previewBusy||soundBusy)return;previewBusy=true;try{const snapshot=await api.previewDraft();visible(false);pub.refresh('draft',snapshot);if(id&&snapshot.characters.some(c=>c.id===id))pub.openCharacter(id);notify('下書きプレビューです。ネットには公開されません')}catch(e){notify('下書きプレビューの準備に失敗：'+(e.message||String(e)))}finally{previewBusy=false}}
+async function preview(id=state.section==='characters'?selected()?.id:null,panel=null){if(previewBusy||soundBusy)return;previewBusy=true;try{const snapshot=await api.previewDraft();visible(false);pub.refresh('draft',snapshot);if(panel){pub.openSection?.(panel)}else if(id&&snapshot.characters.some(c=>c.id===id))pub.openCharacter(id);notify('下書きプレビューです。ネットには公開されません')}catch(e){notify('下書きプレビューの準備に失敗：'+(e.message||String(e)))}finally{previewBusy=false}}
 async function publish(){
  if(soundBusy||previewBusy){notify('素材の登録・プレビュー処理が完了してから公開してください');return}
- const yes=confirm('公開するキャラクターとWORLDを確認しましたか？\n\n公開用データをSupabaseに保存し、公開サイトから実際に読み取れることまで確認します。HTML/CSSの変更やGitHubへの自動アップロードは行いません。');
+ if(Array.isArray(doc().site?.news)&&doc().site.news.some(e=>e.published!==false&&!C.validNews(e))){setSection('news');notify('公開対象の更新情報に日付または内容の未入力があります。入力するか非公開にしてください。');return}
+ const yes=confirm('公開するキャラクター・WORLD・サイト案内・更新情報を確認しましたか？\n\n公開用データをSupabaseに保存し、公開サイトから実際に読み取れることまで確認します。HTML/CSSの変更やGitHubへの自動アップロードは行いません。');
  if(!yes)return;
  const button=$('adminPublish');button.disabled=true;
  const panel=$('adminContent');panel.inert=true;
@@ -487,13 +488,60 @@ async function testCompletion(el){
  catch(e){notify('達成演出の試再生に失敗：'+(e.message||String(e)))}finally{el.disabled=false}
 }
 
+// Update history is part of the existing cloud draft and publish workflow.
+const C=window.CAST_SITE_CONTENT;
+const newsCategories={cast:'キャラクター',world:'世界観',music:'音楽',site:'サイト'};
+const siteDraft=()=>doc().site||(doc().site={...api.initial.site});
+function newsRows(){return C.ensureNews(siteDraft())}
+function newsDate(){
+ const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const part=type=>p.find(x=>x.type===type).value;
+ return part('year')+'-'+part('month')+'-'+part('day');
+}
+function renderNewsEditor(){
+ const rows=[...newsRows()].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const latest=rows.find(e=>e.published!==false&&C.validNews(e));
+ const row=e=>`<section class="form-section admin-news-entry" data-news-row="${esc(e.id)}">
+ <div class="admin-news-rowhead"><h3><span class="admin-news-date">${esc(e.date||'日付未設定')}</span> <span class="admin-news-status">${e.published===false?'非公開':e===latest?'最新情報':C.validNews(e)?'公開対象':'未入力'}</span></h3>${btn('news-delete','削除','danger',`data-id="${esc(e.id)}"`)}</div>
+ <div class="form-grid"><div class="form-field"><label for="news-date-${esc(e.id)}">日付</label><input id="news-date-${esc(e.id)}" type="date" data-news-field="date" value="${esc(e.date)}" required></div>
+ <div class="form-field"><label for="news-category-${esc(e.id)}">カテゴリー</label><select id="news-category-${esc(e.id)}" data-news-field="category">${Object.entries(newsCategories).map(([k,label])=>`<option value="${k}"${(e.category||'site')===k?' selected':''}>${label}</option>`).join('')}</select></div>
+ <div class="form-field wide"><label for="news-title-${esc(e.id)}">更新内容（日本語・一文）</label><input id="news-title-${esc(e.id)}" type="text" data-news-field="title" value="${esc(e.title)}" placeholder="例：新しいキャラクターを追加しました。" required></div></div>
+ <label class="admin-news-publish"><input type="checkbox" data-news-field="published"${e.published!==false?' checked':''}> サイト公開時に表示する</label>
+ </section>`;
+ return headline('10 / NEWS ARCHIVE','NEWS / 更新情報','日付・カテゴリー・一文の更新内容を管理します。',btn('news-add','＋ 更新情報を追加','accent'))+
+ `<section class="form-section"><p class="hint">新しい順に3件がセレクト画面の下に表示され、最新1件が上部の通知になります。既存の更新情報を修正しても通知は再表示されません。日付は表示用で、予約公開ではありません。</p><div class="form-actions">${btn('news-preview','更新履歴をプレビュー ↗','accent')}${btn('news-localize','英語・韓国語の翻訳管理 ↗')}</div></section>`+
+ (rows.length?rows.map(row).join(''):'<section class="form-section"><p class="hint">更新情報はまだありません。「＋ 更新情報を追加」から登録できます。</p></section>');
+}
+function updateNewsField(el){
+ const key=el.dataset.newsField,entry=newsRows().find(e=>e.id===el.closest('[data-news-row]')?.dataset.newsRow);
+ if(!entry||!['date','category','title','published'].includes(key))return;
+ entry[key]=key==='published'?el.checked:el.value;
+ persist('更新情報を下書きに保存しました');
+ if(key==='published'){render();return}
+ const rows=[...newsRows()].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const latest=rows.find(e=>e.published!==false&&C.validNews(e));
+ for(const card of document.querySelectorAll('[data-news-row]')){
+  const row=rows.find(e=>e.id===card.dataset.newsRow);if(!row)continue;
+  card.querySelector('.admin-news-date').textContent=row.date||'日付未設定';
+  card.querySelector('.admin-news-status').textContent=row.published===false?'非公開':row===latest?'最新情報':C.validNews(row)?'公開対象':'未入力';
+ }
+}
+function policyEditor(t,kind,title){
+ const ready=C.active(t,kind)||!!C.match(kind,C.source(t,kind),'ja');
+ if(!ready)return `<section class="form-section"><h3>${esc(title)}</h3><p class="hint">現在は従来の文章形式です。文章の内容を維持したままカード編集に切り替えられます。</p><div class="form-field"><label>現在の案内文</label><textarea data-site-field="${kind}" rows="5">${esc(t[kind]||'')}</textarea></div><div class="form-actions">${btn('policy-enable','OK / NG カード編集に切り替える','accent',`data-kind="${kind}"`)}</div></section>`;
+ const values=C.policyFields(t,kind);
+ const field=([suffix,label])=>`<div class="form-field${['Lead','Note'].includes(suffix)?' wide':''}"><label for="policy-${kind}-${suffix}">${esc(label)}</label><textarea id="policy-${kind}-${suffix}" data-policy-kind="${kind}" data-policy-part="${suffix}" rows="${suffix==='Allowed'||suffix==='Prohibited'?4:3}">${esc(values[suffix])}</textarea></div>`;
+ return `<section class="form-section"><h3>${esc(title)}</h3><p class="hint">OK・NGは1行につき1項目。改行で項目を追加できます。空欄のカードや補足文は表示されません。</p><div class="form-grid">${C.parts.map(field).join('')}</div></section>`;
+}
 function renderAboutEditor(){
  const t={...api.initial.site,...(doc().site||{})};
  if(!String(t.faTag||'').trim())t.faTag='#まじむり受信中';
  const aboutField=(title,key,area=false,rows=4)=>`<div class="form-field wide"><label>${esc(title)}</label>${area?`<textarea data-site-field="${key}" rows="${rows}">${esc(t[key]||'')}</textarea>`:`<input type="text" data-site-field="${key}" value="${esc(t[key]||'')}">`}</div>`;
  return `${headline('04 / SITE INFORMATION','ABOUT & POLICY','ABOUTページ・画像利用案内・作者SNSリンクをここで編集。公開前に内容を確認してね。')}
  <section class="form-section"><h3>ABOUT / サイト紹介</h3><div class="form-grid">${aboutField('ABOUT 見出し','title')}${aboutField('このサイトについて','intro',true,5)}</div></section>
- <section class="form-section"><h3>USAGE GUIDE / 利用案内</h3><p class="hint">ここに書くのは作者としての希望です。第三者の権利やzeta等の規約を超える許可はできません。</p><div class="form-grid">${aboutField('画像の保存・利用について','imagePolicy',true,5)}${aboutField('二次創作・ファンアートについて','fanPolicy',true,5)}${aboutField('zetaトークスクショについて','screenshotPolicy',true,5)}${aboutField('共通投稿タグ（FA・zetaスクショ・感想）','faTag')}</div></section>
+ ${policyEditor(t,'imagePolicy','IMAGE POLICY / 画像について')}
+ ${policyEditor(t,'fanPolicy','FAN WORKS / 二次創作・ファンアート')}
+ <section class="form-section"><h3>COMMUNITY / スクリーンショット・投稿タグ</h3><div class="form-grid">${aboutField('zetaトークスクショについて','screenshotPolicy',true,5)}${aboutField('共通投稿タグ（FA・zetaスクショ・感想）','faTag')}</div></section>
  <section class="form-section"><h3>CREATOR LINKS / 作者リンク</h3><p class="hint">URLを登録するとABOUTとサイト下部にボタンが表示されます。未入力なら表示しません。</p><div class="form-grid">${aboutField('XプロフィールURL','xUrl')}${aboutField('zetaクリエイターページURL','zetaUrl')}</div></section>
  <section class="form-section"><h3>NEW SIGNAL / 新着ラベル</h3><p class="hint">新規キャラが初めて公開された日から指定日数「NEW」を表示。既存キャラの編集ではカウントがリセットされません。0ならオフ。</p><div class="form-grid"><div class="form-field"><label>NEWの表示日数（0〜90日）</label><input type="number" data-site-days min="0" max="90" value="${Math.max(0,Math.min(90,Number(t.newDays)||0))}"></div></div></section>
  ${featuredSettings(t)}
@@ -585,7 +633,7 @@ function reviewResources(){
 }
 function render(){const panel=$('adminContent');const section=state.section;
  $$('[data-admin-section]').forEach(b=>b.classList.toggle('active',b.dataset.adminSection===section));$('adminPath').textContent=`/ CONTROL / ${section.toUpperCase()}${state.charId?' / CHARACTER FILE':''}${state.worldId?' / WORLD FILE':''}`;
- let html='';if(section==='dashboard')html=renderDashboard();if(section==='characters')html=state.charId&&selected()?charForm(selected()):renderCharacters();if(section==='worlds')html=state.worldId&&world()?worldForm(world()):renderWorlds();if(section==='tags')html=renderTags();if(section==='about')html=renderAboutEditor();if(section==='backup')html=renderBackup();if(section==='publish')html=renderPublish();if(section==='resources')html=renderResources();if(section==='analytics')html=window.CAST_SIGNAL_REPORT.render();if(section==='localization')html=window.CAST_LOCALIZATION.render(doc());panel.innerHTML=privateImageMarkup(html);
+ let html='';if(section==='dashboard')html=renderDashboard();if(section==='characters')html=state.charId&&selected()?charForm(selected()):renderCharacters();if(section==='worlds')html=state.worldId&&world()?worldForm(world()):renderWorlds();if(section==='tags')html=renderTags();if(section==='about')html=renderAboutEditor();if(section==='news')html=renderNewsEditor();if(section==='backup')html=renderBackup();if(section==='publish')html=renderPublish();if(section==='resources')html=renderResources();if(section==='analytics')html=window.CAST_SIGNAL_REPORT.render();if(section==='localization'){newsRows();html=window.CAST_LOCALIZATION.render(doc())}panel.innerHTML=privateImageMarkup(html);
  resolvePrivateImages(panel);
  if(section==='analytics')window.CAST_SIGNAL_REPORT.bind(()=>{if(state.section==='analytics')render()});
  if(section==='localization')window.CAST_LOCALIZATION.bind({getDoc:doc,save:persist,rerender:render});
@@ -652,7 +700,13 @@ async function exportPublish(){if(!window.CAST_PUBLISH){notify('書き出しツ�
 let backupBusy=false;
 async function exportData(){if(backupBusy)return;backupBusy=true;try{notify('バックアップ用データを準備しています');const payload=JSON.stringify(await api.exportDraft(),null,2),file=new Blob([payload],{type:'application/json'}),url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='cast-signal-v57-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);notify('JSONバックアップを書き出したよ')}catch(e){notify('バックアップに失敗：'+(e.message||String(e)))}finally{backupBusy=false}}
 async function importData(file){if(!file||soundBusy||previewBusy)return;try{const data=JSON.parse(await file.text());if(!data||data.version!==5||!Array.isArray(data.characters)||!Array.isArray(data.worlds)||!Array.isArray(data.tags))throw Error('format');if(!confirm('このバックアップで現在の下書きを上書きする？'))return;if(!(await api.replaceDraft(data)))throw Error('storage');state.charId=null;state.worldId=null;state.section='dashboard';render();notify('バックアップを読み込んだよ')}catch(e){notify('読み込みに失敗。CAST / SIGNAL v5のJSONか容量を確認してね')}}
-function handleAction(el){if(soundBusy||previewBusy)return;const a=el.dataset.action,id=el.dataset.id,index=Number(el.dataset.index);if(a==='completion-test'){testCompletion(el);return}if(a==='completion-clear'){const s=completionModel();s.image='';s.mode='default';persist();render();return}if(a==='completion-reset'){const s=completionModel();s.duration=2.8;s.size=100;s.sound=true;persist();render();return}if(a==='scan-resources'){scanResourcesUI();return}if(a==='preview-private-audio'){previewPrivateAudio(el);return}if(a==='clear-sound-srt'){const target=soundTarget(el.dataset.soundScope),key=el.dataset.soundSrtKey;if(target?.soundtrack&&['lyricsSrt','translationSrt'].includes(key)&&confirm('このSRTを外しますか？ 通常の歌詞は残ります。')){target.soundtrack={...target.soundtrack,[key]:'',[key+'Name']:''};persist();render()}return}if(a==='clear-sound-jacket'){const target=soundTarget(el.dataset.soundScope);if(target?.soundtrack&&confirm('専用ジャケットを外しますか？')){target.soundtrack={...target.soundtrack,jacket:''};persist();render()}return}if(a==='clear-sound'){const target=soundTarget(el.dataset.soundScope);if(target&&confirm('この楽曲の登録を外しますか？')){target.soundtrack={...(target.soundtrack||{}),src:'',filename:''};persist();render()}return}if(a==='preview-about'){preview();window.location.hash='about';return}if(a==='show-chars'){state.section='characters';state.charId=null;render()}
+function handleAction(el){if(soundBusy||previewBusy)return;const a=el.dataset.action,id=el.dataset.id,index=Number(el.dataset.index);
+ if(a==='news-add'){const entry={id:api.createId('news'),date:newsDate(),category:'site',title:'',published:true};newsRows().unshift(entry);persist('更新情報を追加しました');render();document.getElementById('news-title-'+entry.id)?.focus();return}
+ if(a==='news-delete'){const rows=newsRows(),i=rows.findIndex(e=>e.id===id);if(i>=0&&confirm('この更新情報を下書きから削除しますか？ 公開中のサイトには次回の公開まで反映されません。')){rows.splice(i,1);persist('更新情報を削除しました');render()}return}
+ if(a==='news-preview'){preview(null,'news');return}
+ if(a==='news-localize'){window.CAST_LOCALIZATION.selectGroup('news');setSection('localization');return}
+ if(a==='policy-enable'){const kind=el.dataset.kind;if(C.kinds.includes(kind)&&confirm('現在の案内文を説明文に引き継ぎます。OK・NGは必要に応じて個別に入力してください。')){C.enablePolicy(siteDraft(),kind);persist('カード編集を有効にしました');render()}return}
+if(a==='completion-test'){testCompletion(el);return}if(a==='completion-clear'){const s=completionModel();s.image='';s.mode='default';persist();render();return}if(a==='completion-reset'){const s=completionModel();s.duration=2.8;s.size=100;s.sound=true;persist();render();return}if(a==='scan-resources'){scanResourcesUI();return}if(a==='preview-private-audio'){previewPrivateAudio(el);return}if(a==='clear-sound-srt'){const target=soundTarget(el.dataset.soundScope),key=el.dataset.soundSrtKey;if(target?.soundtrack&&['lyricsSrt','translationSrt'].includes(key)&&confirm('このSRTを外しますか？ 通常の歌詞は残ります。')){target.soundtrack={...target.soundtrack,[key]:'',[key+'Name']:''};persist();render()}return}if(a==='clear-sound-jacket'){const target=soundTarget(el.dataset.soundScope);if(target?.soundtrack&&confirm('専用ジャケットを外しますか？')){target.soundtrack={...target.soundtrack,jacket:''};persist();render()}return}if(a==='clear-sound'){const target=soundTarget(el.dataset.soundScope);if(target&&confirm('この楽曲の登録を外しますか？')){target.soundtrack={...(target.soundtrack||{}),src:'',filename:''};persist();render()}return}if(a==='preview-about'){preview(null,'about');return}if(a==='show-chars'){state.section='characters';state.charId=null;render()}
  else if(a==='crop-mode'){state.cropMode=['choose','mobile','all'].includes(el.dataset.view)?el.dataset.view:'choose';render();}else if(a==='crop-enable-y'){const c=selected();setCrop(c,{...cropVals(c,cropMode()),zoom:Math.max(1.3,cropVals(c,cropMode()).zoom)});showCrop();persist('上下方向の調整幅を増やしたよ')}else if(a==='crop-reset')resetCrop();else if(a==='badge-reset'){selected()[badgeField()]=badgeIsMobile()?{right:8,top:66}:{...BADGE_DESKTOP_DEFAULT};refreshArtEditor();persist()}else if(a==='mobile-art-reset'){selected().mobileArtPosition={x:0,y:0,zoom:1};persist();render()}else if(a==='art-reset'){selected().artPosition={x:0,y:0,zoom:1};persist();render()}else if(a.startsWith('relation-'))updateRelation(a,index);else if(a.startsWith('tag-')){const c=selected();if(!c)return;if(a==='tag-apply'){const input=$('tagQuickInput');if(commitTags(c,input?.value))render();return}const ids=c.tagIds||[];if(a==='tag-left'&&index>0)[ids[index-1],ids[index]]=[ids[index],ids[index-1]];if(a==='tag-right'&&index<ids.length-1)[ids[index+1],ids[index]]=[ids[index],ids[index+1]];if(a==='tag-remove')ids.splice(index,1);persist();render()}else if(a==='appearance-role')updateAppearance(selected(),el.dataset.role);else if(a==='featured-reset')setFeaturedRate(35);else if(a==='show-publish')setSection('publish');else if(a==='export-publish')exportPublish();else if(a==='new-char')newChar();else if(a==='edit-char')openChar(id);else if(a==='edit-prev'||a==='edit-next'){if(id&&doc().characters.some(c=>c.id===id)){state.charId=id;render();document.querySelector('.admin-workspace')?.scrollTo({top:0,behavior:'instant'})}}else if(a==='move-up')moveChar(id,-1);else if(a==='move-down')moveChar(id,1);else if(a==='delete-char')deleteChar(id);
  else if(a==='world-image-view'){if(!world()||!['select','detail','mobile'].includes(el.dataset.view))return;state.worldImageView=el.dataset.view;const studio=document.getElementById('worldImageStudio');if(studio)studio.outerHTML=worldImageStudio(world());}
  else if(a==='world-image-expand'){worldImageToggleExpand();}
@@ -664,7 +718,10 @@ function handleAction(el){if(soundBusy||previewBusy)return;const a=el.dataset.ac
  else if(a==='preview-char')preview(selected()?.id)
  else if(a==='show-backup')setSection('backup');else if(a==='export')exportData();else if(a==='reset'){if(confirm('下書きの変更が失われます。現在の公開用データで下書きを上書きしていいですか？')){api.reset().then(ok=>{if(ok){setSection('dashboard');notify('公開用データに戻しました')}else notify('復元できませんでした。先にバックアップを取ってください')})}}
 }
-function updateField(el){if(el.dataset.completion){updateCompletion(el);return}const c=selected(),w=world();if(el.dataset.soundMeta){const target=soundTarget(el.dataset.soundScope);if(target){target.soundtrack={...(target.soundtrack||{}),[el.dataset.soundMeta]:el.value};persist()}return}if(el.dataset.worldImageAxis&&w){worldImageSetAxis(el.dataset.worldImageAxis,el.value);return}if(el.dataset.badgeControl&&c){c[badgeField()]={...badgeVals(c),[el.dataset.badgeControl]:Number(el.value)};refreshArtEditor();clearTimeout(state.saveTimer);state.saveTimer=setTimeout(()=>persist('FILE番号位置を保存したよ'),230);return}if(el.dataset.cropAxis&&c){const mode=cropMode(),axis=el.dataset.cropAxis;let p=cropVals(c,mode);if(mode==='mobile'&&Number(el.value)!==Number(p[axis])&&cropMetrics(mode,p.zoom)[axis==='x'?'overflowX':'overflowY']<=1)p={...p,zoom:Math.max(1.3,Number(p.zoom)||1)};setCrop(c,{...p,[axis]:Number(el.value)});showCrop();clearTimeout(state.saveTimer);state.saveTimer=setTimeout(()=>persist('アイコン位置を保存したよ'),230);return}if(el.dataset.mobileArtControl&&c){const k=el.dataset.mobileArtControl,p=c.mobileArtPosition={...mobileArtVals(c),[k]:Number(el.value)},img=$('mobileArtEditorImg'),label=document.querySelector('[data-mobile-art-label="'+k+'"]');if(img)img.style.setProperty('--m'+({zoom:'z',x:'x',y:'y'}[k]),k==='zoom'?p[k]:p[k]+'%');if(label)label.textContent=k==='zoom'?p[k].toFixed(2)+'×':Math.round(p[k])+'%';persist('スマホ立ち絵位置を保存したよ');return}if(el.dataset.artControl&&c){const k=el.dataset.artControl;c.artPosition={...artVals(c),[k]:Number(el.value)};refreshArtEditor();clearTimeout(state.saveTimer);state.saveTimer=setTimeout(()=>persist('立ち絵位置を保存したよ'),230);return}if(el.dataset.relationIndex!==undefined&&c){const item=c.relationships?.[Number(el.dataset.relationIndex)];if(item){item[el.dataset.relationField]=el.value;persist()}return}if(el.matches('[data-crop-zoom]')&&c){setCrop(c,{...cropVals(c,cropMode()),zoom:Number(el.value)});showCrop();persist();return}if(el.dataset.siteField){doc().site=doc().site||{...api.initial.site};doc().site[el.dataset.siteField]=el.value;persist();return}
+function updateField(el){
+ if(el.dataset.newsField){updateNewsField(el);return}
+ if(el.dataset.policyKind){const kind=el.dataset.policyKind,part=el.dataset.policyPart;if(!C.kinds.includes(kind)||!C.parts.some(([suffix])=>suffix===part))return;const t=siteDraft();C.enablePolicy(t,kind);t[kind+part]=el.value;persist('サイト案内を下書きに保存しました');return}
+ if(el.dataset.completion){updateCompletion(el);return}const c=selected(),w=world();if(el.dataset.soundMeta){const target=soundTarget(el.dataset.soundScope);if(target){target.soundtrack={...(target.soundtrack||{}),[el.dataset.soundMeta]:el.value};persist()}return}if(el.dataset.worldImageAxis&&w){worldImageSetAxis(el.dataset.worldImageAxis,el.value);return}if(el.dataset.badgeControl&&c){c[badgeField()]={...badgeVals(c),[el.dataset.badgeControl]:Number(el.value)};refreshArtEditor();clearTimeout(state.saveTimer);state.saveTimer=setTimeout(()=>persist('FILE番号位置を保存したよ'),230);return}if(el.dataset.cropAxis&&c){const mode=cropMode(),axis=el.dataset.cropAxis;let p=cropVals(c,mode);if(mode==='mobile'&&Number(el.value)!==Number(p[axis])&&cropMetrics(mode,p.zoom)[axis==='x'?'overflowX':'overflowY']<=1)p={...p,zoom:Math.max(1.3,Number(p.zoom)||1)};setCrop(c,{...p,[axis]:Number(el.value)});showCrop();clearTimeout(state.saveTimer);state.saveTimer=setTimeout(()=>persist('アイコン位置を保存したよ'),230);return}if(el.dataset.mobileArtControl&&c){const k=el.dataset.mobileArtControl,p=c.mobileArtPosition={...mobileArtVals(c),[k]:Number(el.value)},img=$('mobileArtEditorImg'),label=document.querySelector('[data-mobile-art-label="'+k+'"]');if(img)img.style.setProperty('--m'+({zoom:'z',x:'x',y:'y'}[k]),k==='zoom'?p[k]:p[k]+'%');if(label)label.textContent=k==='zoom'?p[k].toFixed(2)+'×':Math.round(p[k])+'%';persist('スマホ立ち絵位置を保存したよ');return}if(el.dataset.artControl&&c){const k=el.dataset.artControl;c.artPosition={...artVals(c),[k]:Number(el.value)};refreshArtEditor();clearTimeout(state.saveTimer);state.saveTimer=setTimeout(()=>persist('立ち絵位置を保存したよ'),230);return}if(el.dataset.relationIndex!==undefined&&c){const item=c.relationships?.[Number(el.dataset.relationIndex)];if(item){item[el.dataset.relationField]=el.value;persist()}return}if(el.matches('[data-crop-zoom]')&&c){setCrop(c,{...cropVals(c,cropMode()),zoom:Number(el.value)});showCrop();persist();return}if(el.dataset.siteField){doc().site=doc().site||{...api.initial.site};doc().site[el.dataset.siteField]=el.value;persist();return}
  if(el.dataset.featuredRate!==undefined){setFeaturedRate(el.value);return}
  if(el.dataset.siteDays!==undefined){doc().site=doc().site||{...api.initial.site};doc().site.newDays=Math.max(0,Math.min(90,Number(el.value)||0));persist();return}
  if(el.dataset.bind){const target=state.section==='worlds'?w:c;if(!target)return;target[el.dataset.bind]=el.value;persist();updatePreview();if(w)worldImageUpdateCopy(w);return}
@@ -730,3 +787,4 @@ $('adminContent').addEventListener('dragend',clearRowDrag);
 document.addEventListener('keydown',e=>{if(document.body.classList.contains('admin-open')&&e.key==='Escape')exit()});
 enter();
 });
+
