@@ -28,7 +28,8 @@
 <script defer src="cast-discovery.js?v=1.4.0"></script>
 <script defer src="cast-localization.js?v=1.0.1"></script>
 <script defer src="cast-language.js?v=1.0.2"></script>
-<script defer="" src="app.js?v=15.4.25"></script>
+<script defer src="cast-news.js?v=1.0.0"></script>
+<script defer="" src="app.js?v=15.4.26"></script>
 <script defer src="cast-analytics.js?v=1.0.0"></script>
 <script defer src="cast-side-rail.js?v=18.0.1"></script>
 <script defer src="cast-layout-current.js?v=1.0.1"></script>
@@ -41,6 +42,8 @@
 <script defer src="cast-zeta-access.js?v=1.0.1"></script>
 <link rel="stylesheet" href="cast-central-stage.css?v=1.0.1">
 <link rel="stylesheet" href="cast-language.css?v=1.0.1">
+<link rel="stylesheet" href="cast-news-about.css?v=1.0.0">
+
 </head>
 <body>
 <div id="castBoot" role="region" aria-label="CAST // SIGNAL 起動中">
@@ -84,6 +87,9 @@
   <div class="mobile-social" aria-label="作者のSNSリンク"><small>CREATOR / CONNECT</small><div class="mobile-social-links" id="mobileSocialLinks"></div></div>
 </nav>
 <main id="main">
+<div class="cs-news-notice" id="castNewsNotice" hidden>
+  <button type="button" class="cs-news-jump" id="castNewsJump" data-cs-news-label="jump" aria-label="最新の更新情報へ移動"><span class="cs-news-label"><span class="cs-news-signal" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-cs-news-copy="latest">最新情報</span></span><span id="castNewsNoticeText" class="cs-news-notice-text"></span><span class="cs-news-down" aria-hidden="true">↓</span></button><button type="button" id="castNewsDismiss" class="cs-news-dismiss" data-cs-news-label="dismiss" aria-label="最新情報を閉じる">×</button>
+</div>
 <section aria-label="キャラクター選択画面" class="hero theme-orphe is-entering" id="hero">
 <div aria-hidden="true" class="hero-surface"></div>
 <div aria-hidden="true" class="hero-dark-panel"></div>
@@ -177,6 +183,12 @@
 <div class="preview-banner" hidden="" id="draftIndicator"><span>◉ DRAFT PREVIEW — このブラウザ内だけの下書き表示</span></div>
 <div class="footer-bar mono"><span>CAST / SIGNAL — ORIGINAL CHARACTER ARCHIVE</span><div class="footer-social" id="footerSocial"></div><div class="gl-footer-anchor"><span>© PERSONAL PROJECT / CONCEPT BUILD 05.4</span><div class="gl-footer" data-cast-language="desktop"></div></div></div>
 </main>
+<section class="cs-latest-news" id="castLatestNews" aria-labelledby="castLatestTitle" hidden>
+  <div class="cs-news-home">
+    <div class="cs-news-home-heading"><h2 id="castLatestTitle">NEWS<span>.</span></h2><p data-cs-news-copy="recent">最新の更新情報</p><button class="cs-news-view-all" type="button" id="castOpenNews"><span data-cs-news-copy="view">更新履歴をすべて見る</span><span aria-hidden="true">↗</span></button></div>
+    <div class="cs-news-list" id="castNewsRecent"></div>
+  </div>
+</section>
 <div class="overlay-scrim" hidden="" id="scrim"></div>
 <aside aria-hidden="true" aria-label="キャラクター詳細" aria-modal="true" class="dossier" id="dossier" role="dialog">
 <div class="dossier-head"><span class="mono">/ / /   CHARACTER INTELLIGENCE   <b id="dossierNo">#001</b></span><button aria-label="プロフィールを閉じる" class="panel-close" data-close="" type="button">BACK TO SELECT   ×</button></div>
@@ -219,10 +231,19 @@
 </aside>
 <aside aria-hidden="true" aria-label="このサイトについて" aria-modal="true" class="directory about-panel" id="aboutPanel" role="dialog">
 <div class="directory-head"><span class="mono">// ABOUT THE ARCHIVE</span><button class="panel-close" data-close="" type="button">CLOSE ×</button></div>
-<div class="directory-content about-content">
+<div class="directory-content about-content" id="castAboutScroll">
 <div class="about-topline mono"><span>INFORMATION FILE / 004</span><span>EST. YOUR UNIVERSE</span></div>
 <div class="about-heading"><div><span class="directory-kicker mono">THE WORLD BEHIND THE CHARACTERS</span><h2>ABOUT<span class="about-dot">.</span></h2><p class="about-subtitle">WELCOME TO THE SIGNAL.</p></div><div aria-hidden="true" class="about-deco"><b>CS</b><span>/// ARCHIVE INFORMATION</span></div></div>
-<div class="about-introduction"><span class="about-index mono">01 / THE ARCHIVE</span><h3 id="aboutTitle">キャラクターと、物語の保管庫。</h3><p id="aboutIntro"></p></div>
+<div class="cs-about-layout">
+<details class="cs-about-toc" id="castAboutToc" open><summary data-cs-news-copy="toc">サイト案内・目次</summary><div class="cs-about-toc-list"><span class="mono cs-about-toc-heading" data-cs-news-copy="toc">サイト案内・目次</span>
+<button type="button" class="current" data-cs-about-target="castAboutIntro"><small>01</small><span data-cs-news-copy="intro">サイトについて</span></button>
+<button type="button" data-cs-about-target="castAboutImages"><small>02</small><span data-cs-news-copy="images">画像について</span></button>
+<button type="button" data-cs-about-target="castAboutFans"><small>03</small><span data-cs-news-copy="fans">二次創作・ファンアート</span></button>
+<button type="button" data-cs-about-target="castAboutScreens"><small>04</small><span data-cs-news-copy="screens">zetaのトークスクショ</span></button>
+<button type="button" data-cs-about-target="castAboutCreator"><small>05</small><span data-cs-news-copy="creator">作者について</span></button>
+</div></details>
+<div class="cs-about-articles">
+<div class="about-introduction" id="castAboutIntro"><span class="about-index mono">01 / THE ARCHIVE</span><h3 id="aboutTitle">キャラクターと、物語の保管庫。</h3><p id="aboutIntro"></p></div>
 <section class="about-signal" aria-label="作品の投稿共有用ハッシュタグ">
   <div class="about-signal-copy">
     <div class="about-signal-label mono"><span class="about-signal-live" aria-hidden="true"></span>OPEN CHANNEL / SHARE YOUR SIGNAL</div>
@@ -230,11 +251,19 @@
   </div>
   <div class="about-signal-actions"><button type="button" id="copySignalTag" aria-label="共通投稿タグをコピー">⊞ COPY</button><a id="aboutSignalSearch" href="https://x.com/search?q=%23%E3%81%BE%E3%81%98%E3%82%80%E3%82%8A%E5%8F%97%E4%BF%A1%E4%B8%AD&amp;f=live" target="_blank" rel="noopener noreferrer" aria-label="Xで共通投稿タグを検索">VIEW ON X ↗</a></div>
 </section>
-<div class="about-guides"><article class="about-guide"><span class="mono">02 / IMAGE POLICY</span><h3>画像について<span> ↗</span></h3><p id="aboutImages"></p></article><article class="about-guide"><span class="mono">03 / FAN WORKS</span><h3>二次創作・ファンアート<span> ↗</span></h3><p id="aboutFans"></p></article><article class="about-guide"><span class="mono">04 / TALK SCREENSHOTS</span><h3>zetaのトークスクショ<span> ↗</span></h3><p id="aboutScreens"></p><a class="about-terms" href="https://zeta-ai.io/ja/policy/terms" rel="noopener noreferrer" target="_blank">zetaの利用規約を確認する ↗</a></article></div>
-<div class="about-connect"><div><span class="mono">05 / CREATOR CONNECTION</span><h3>FIND ME <i>ONLINE.</i></h3><p>作品の感想やファンアートも大歓迎。気軽に見せてね！</p></div><div class="about-connect-links" id="aboutLinks"></div></div>
+<div class="about-guides"><article class="about-guide" id="castAboutImages"><span class="mono">02 / IMAGE POLICY</span><h3>画像について<span> ↗</span></h3><p id="aboutImages"></p></article><article class="about-guide" id="castAboutFans"><span class="mono">03 / FAN WORKS</span><h3>二次創作・ファンアート<span> ↗</span></h3><p id="aboutFans"></p></article><article class="about-guide" id="castAboutScreens"><span class="mono">04 / TALK SCREENSHOTS</span><h3>zetaのトークスクショ<span> ↗</span></h3><p id="aboutScreens"></p><a class="about-terms" href="https://zeta-ai.io/ja/policy/terms" rel="noopener noreferrer" target="_blank">zetaの利用規約を確認する ↗</a></article></div>
+<div class="about-connect" id="castAboutCreator"><div><span class="mono">05 / CREATOR CONNECTION</span><h3>FIND ME <i>ONLINE.</i></h3><p>作品の感想やファンアートも大歓迎。気軽に見せてね！</p></div><div class="about-connect-links" id="aboutLinks"></div></div>
+</div></div>
 <div class="about-end mono">THANK YOU FOR VISITING / CAST SIGNAL <span>◆ ◆ ◆</span></div>
 </div>
 </aside>
+<aside aria-hidden="true" aria-label="更新履歴" data-cs-news-label="history" aria-modal="true" class="directory cs-news-panel" id="newsPanel" role="dialog">
+<div class="directory-head"><span class="mono">// NEWS ARCHIVE</span><button class="panel-close" data-close="" type="button">CLOSE ×</button></div>
+<div class="directory-content cs-news-scroll" id="castNewsScroll">
+<div class="cs-news-archive">
+<div class="cs-news-archive-heading"><h2>NEWS<span>.</span></h2><p data-cs-news-copy="history">更新履歴</p></div>
+<div class="cs-news-archive-grid"><nav class="cs-news-filters" id="castNewsFilters" data-cs-news-label="filter" aria-label="カテゴリー"><h3 data-cs-news-copy="filter">カテゴリー</h3><button type="button" data-cs-news-filter="all" data-cs-news-copy="all" aria-pressed="true">すべて</button><button type="button" data-cs-news-filter="cast" data-cs-news-copy="cast" aria-pressed="false">キャラクター</button><button type="button" data-cs-news-filter="world" data-cs-news-copy="world" aria-pressed="false">世界観</button><button type="button" data-cs-news-filter="music" data-cs-news-copy="music" aria-pressed="false">音楽</button><button type="button" data-cs-news-filter="site" data-cs-news-copy="site" aria-pressed="false">サイト</button></nav><div class="cs-news-list" id="castNewsArchive"></div></div>
+</div></div></aside>
 <div aria-hidden="true" class="connection-tooltip" hidden="" id="connectionTooltip" role="tooltip">
 <span class="connection-tooltip-kicker">CHARACTER CONNECTION ↗</span>
 <strong id="connectionTooltipName"></strong>
@@ -264,3 +293,4 @@
 </aside><audio id="cs-audio" preload="none"></audio>
 </body>
 </html>
+
