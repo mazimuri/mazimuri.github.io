@@ -827,7 +827,7 @@ const mobileMenuToggle=$('mobileMenuToggle'), mobileNav=$('mobileNav');
 const mobileBackdrop=$('mobileNavBackdrop'), mobileMenuClose=$('mobileMenuClose');
 const mobileMotionToggle=$('mobileMotionToggle');
 function setMobileMenu(opened){
- const openNow=Boolean(opened&&matchMedia('(max-width:620px)').matches);
+ const openNow=Boolean(opened&&mobileFrame());
  mobileMenuToggle.setAttribute('aria-expanded',String(openNow));
  mobileMenuToggle.setAttribute('aria-label',openNow?'メニューを閉じる':'メニューを開く');
  mobileNav.setAttribute('aria-hidden',String(!openNow));
@@ -844,7 +844,7 @@ $$('#mobileNav [data-nav]').forEach(b=>b.addEventListener('click',()=>setMobileM
 function syncMobileMotionButton(){mobileMotionToggle.innerHTML=$('motionToggle').innerHTML;mobileMotionToggle.setAttribute('aria-pressed',String(state.animations));mobileMotionToggle.title=!state.animations&&matchMedia('(prefers-reduced-motion:reduce)').matches?'端末の動きを減らす設定に従っています。ONにするとSELECT演出を再生します。':'アニメーションのON/OFF'}
 syncMobileMotionButton();
 mobileMotionToggle.addEventListener('click',()=>{$('motionToggle').click();syncMobileMotionButton();if(state.animations)setMobileMenu(false)});
-window.addEventListener('resize',()=>{if(!matchMedia('(max-width:620px)').matches)setMobileMenu(false)});
+window.addEventListener('resize',()=>{if(!mobileFrame())setMobileMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mobile-menu-open')){e.stopImmediatePropagation();setMobileMenu(false);mobileMenuToggle.focus({preventScroll:true})}},true);
 
 // Mobile ALL CAST: keep search/filter available without stealing screen height.
@@ -862,7 +862,7 @@ filterToggle.addEventListener('click',()=>{
 let mobileSwipe=null;
 function skipSwipeTarget(e){return Boolean(e.target.closest('button,a,input,textarea,select,.hero-bio,.hero-voice,.hero-cta,.mobile-intro,.mobile-quote,.mobile-profile'))}
 stage.addEventListener('touchstart',e=>{
- if(!matchMedia('(max-width:620px)').matches||state.panel||document.body.classList.contains('mobile-menu-open')||e.touches.length!==1||skipSwipeTarget(e)){mobileSwipe=null;return}
+ if(!mobileFrame()||state.panel||document.body.classList.contains('mobile-menu-open')||e.touches.length!==1||skipSwipeTarget(e)){mobileSwipe=null;return}
  mobileSwipe={x:e.touches[0].clientX,y:e.touches[0].clientY,time:Date.now()};
 },{passive:true});
 stage.addEventListener('touchend',e=>{
