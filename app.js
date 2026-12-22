@@ -841,6 +841,7 @@ mobileMenuToggle.addEventListener('click',()=>setMobileMenu(mobileMenuToggle.get
 mobileMenuClose.addEventListener('click',()=>{setMobileMenu(false);mobileMenuToggle.focus({preventScroll:true})});
 mobileBackdrop.addEventListener('click',()=>setMobileMenu(false));
 $$('#mobileNav [data-nav]').forEach(b=>b.addEventListener('click',()=>setMobileMenu(false)));
+$('mobileOpenNews')?.addEventListener('click',()=>{setMobileMenu(false);open('newsPanel')});
 function syncMobileMotionButton(){mobileMotionToggle.innerHTML=$('motionToggle').innerHTML;mobileMotionToggle.setAttribute('aria-pressed',String(state.animations));mobileMotionToggle.title=!state.animations&&matchMedia('(prefers-reduced-motion:reduce)').matches?'端末の動きを減らす設定に従っています。ONにするとSELECT演出を再生します。':'アニメーションのON/OFF'}
 syncMobileMotionButton();
 mobileMotionToggle.addEventListener('click',()=>{$('motionToggle').click();syncMobileMotionButton();if(state.animations)setMobileMenu(false)});
