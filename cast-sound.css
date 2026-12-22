@@ -256,3 +256,8 @@ body.no-motion button.cs-char-sound:not(:disabled){transform:none!important;tran
  #cs-mini .cs-mini-transport #cs-mini-play{width:27px}
  #cs-mini .cs-mini-transport .cs-ctl:active{transform:translateY(1px)}
 }
+
+#cs-deck #cs-shuffle[aria-pressed=true]{color:var(--sound);border-color:var(--sound)}
+#cs-deck .cs-volume-mute{display:none;flex:none;width:30px;height:30px;border:1px solid #4b5859;background:transparent;color:#f1efe8;place-items:center}
+#cs-deck .cs-volume-mute svg{width:16px;height:16px;fill:currentColor}
+@media(max-width:1250px){#cs-deck .cs-volume-mute{display:grid}}
