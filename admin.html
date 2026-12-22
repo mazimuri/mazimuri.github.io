@@ -41,8 +41,8 @@
 <link rel="stylesheet" href="cast-localization.css?v=1.0.0">
 <script src="admin.js?v=16.18.0" defer></script>
   <script src="visual-engine.js?v=16.3.0" defer></script>
-<link rel="stylesheet" href="cast-sound.css?v=1.4.0">
-<script defer src="cast-sound.js?v=1.4.1"></script>
+<link rel="stylesheet" href="cast-sound.css?v=1.4.2">
+<script defer src="cast-sound.js?v=1.4.2"></script>
 <link rel="stylesheet" href="cast-zeta-access.css?v=1.0.2">
 <script defer src="cast-zeta-access.js?v=1.0.1"></script>
 <link rel="stylesheet" href="cast-central-stage.css?v=1.0.1">
@@ -409,8 +409,8 @@
  <h2>SOUND <i>ARCHIVE</i><span style="color:var(--sound)">.</span></h2><div class="cs-caption">CHARACTER SOUNDTRACK / AUDIO MODULE</div>
  <section class="cs-card"><div class="cs-meta"><div class="cs-art" id="cs-art"></div><div class="cs-track-meta"><span class="cs-micro cs-online" id="cs-selected"></span><h3 id="cs-title"></h3><div class="cs-by" id="cs-by"></div><div class="cs-genre" id="cs-genre"></div></div></div>
  <div id="cs-wave" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><div class="cs-row cs-time"><span id="cs-elapsed">00:00</span><span id="cs-duration">00:12</span></div>
- <div class="cs-row cs-controls"><button type="button" class="cs-ctl" id="cs-repeat" aria-label="1曲リピート" aria-pressed="true">↻¹</button><button type="button" class="cs-ctl" id="cs-prev" aria-label="前の曲"></button><button type="button" class="cs-ctl" id="cs-play" aria-label="再生"></button><button type="button" class="cs-ctl" id="cs-next" aria-label="次の曲"></button><button type="button" class="cs-ctl" id="cs-mute" aria-label="ミュート"></button></div>
- <div class="cs-row cs-vol"><label for="cs-volume" class="cs-micro">VOLUME</label><input id="cs-volume" type="range" min="0" max="100" value="35"><output id="cs-volume-label" class="cs-micro">35%</output></div></section>
+ <div class="cs-row cs-controls"><button type="button" class="cs-ctl" id="cs-repeat" aria-label="1曲リピート" aria-pressed="true">↻¹</button><button type="button" class="cs-ctl" id="cs-prev" aria-label="前の曲"></button><button type="button" class="cs-ctl" id="cs-play" aria-label="再生"></button><button type="button" class="cs-ctl" id="cs-next" aria-label="次の曲"></button><button type="button" class="cs-ctl" id="cs-shuffle" aria-label="シャッフル" aria-pressed="false" title="シャッフル">⤨</button></div>
+ <div class="cs-row cs-vol"><button type="button" class="cs-volume-mute" id="cs-mute" aria-label="ミュート"></button><label for="cs-volume" class="cs-micro">VOLUME</label><input id="cs-volume" type="range" min="0" max="100" value="35"><output id="cs-volume-label" class="cs-micro">35%</output></div></section>
  <div class="cs-tabs" id="cs-tabs" hidden role="group" aria-label="楽曲情報"><button type="button" id="cs-tracks-tab" aria-pressed="true">TRACK DATABASE</button><button type="button" id="cs-lyrics-tab" aria-pressed="false">LYRICS / 歌詞</button></div>
  <div id="cs-tracks-pane"><div class="cs-row cs-micro" id="cs-list-head"><strong>TRACK DATABASE</strong><span id="cs-count"></span></div><div id="cs-list"></div></div>
  <div id="cs-lyrics-pane" hidden><div class="cs-lyrics-head"><button type="button" id="cs-lyrics-back" aria-label="プレイヤーに戻る">← BACK</button><div class="cs-lyrics-heading"><span class="cs-micro cs-online" id="cs-sync-status">LIVE SYNC</span><strong id="cs-lyrics-title"></strong></div><div class="cs-lang" role="group" aria-label="歌詞の表示言語"><button type="button" data-cs-lang="en" aria-pressed="false">ORIGINAL</button><button type="button" data-cs-lang="both" aria-pressed="true">＋ JP</button></div></div><div class="cs-lyrics-body"><div id="cs-lyric-scroll" tabindex="0" aria-label="歌詞本文"></div><button type="button" id="cs-lyric-follow" hidden>↧ NOW PLAYING</button></div></div>
