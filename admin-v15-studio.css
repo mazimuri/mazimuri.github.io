@@ -223,3 +223,22 @@
   #admin .edit-cast-actions{width:100%}
   #admin .edit-cast-actions .admin-btn{flex:1}
 }
+
+/* Keep the existing private-editor cast navigator in the workspace scrollport. */
+#admin .edit-cast-navigation{position:sticky;top:0;z-index:30;box-shadow:0 5px 12px #10121680}
+#admin .edit-cast-current{display:flex;align-items:center;flex:1;flex-wrap:wrap;min-width:0;gap:5px 14px}
+#admin .edit-cast-name{font-size:13px;color:#f4f2eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}
+#admin .edit-cast-actions{flex-shrink:0}
+#admin .gallery-batch{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:12px;margin:0 0 16px;border:1px dashed #606b65;background:#20272b}
+#admin .gallery-batch-picker{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:38px;cursor:pointer;max-width:100%;box-sizing:border-box}
+#admin .gallery-batch-picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#admin .gallery-batch-picker:focus-within{outline:2px solid #f3f4e9;outline-offset:3px}
+#admin .gallery-batch-status{flex:0 0 100%;margin:0;font-size:12px;color:#d4e8a4;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+#admin .gallery-batch-status[hidden]{display:none}
+#admin .gallery-batch-status.is-error{color:#ffb5a0}
+@media(max-width:620px){
+ #admin .edit-cast-navigation{gap:7px;padding:8px 12px}
+ #admin .edit-cast-current{flex-basis:100%;justify-content:space-between}
+ #admin .edit-cast-name{flex:1;text-align:right}
+ #admin .gallery-batch-picker{width:100%}
+}
