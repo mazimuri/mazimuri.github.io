@@ -154,10 +154,29 @@
  });
  batchPrev.addEventListener('click',e=>jumpGroup(-1,e.shiftKey));
  batchNext.addEventListener('click',e=>jumpGroup(1,e.shiftKey));
- rail.addEventListener('wheel',e=>{if(!desktop())return;
+ // The perspective rail itself deliberately has pointer-events:none, so its
+ // moving cards leave holes. Route wheel input by the stationary stage geometry,
+ // not the changing hit boxes. Do not add a click-blocking transparent overlay.
+ function wheelInRail(e){
+  if(!desktop()||e.defaultPrevented||e.ctrlKey||e.metaKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return false;
+  const body=document.body,hero=document.getElementById('hero'),target=e.target;
+  if(!hero||!(target instanceof Element)||body.classList.contains('admin-open')||body.classList.contains('cloud-locked')||body.classList.contains('detail-open')||document.getElementById('scrim')?.hidden===false||document.getElementById('castBoot')?.hidden===false)return false;
+  const onRail=rail.contains(target);
+  if(!onRail&&(!hero.contains(target)||target.closest('#heroCopy,#rsDesktop,#worldSelectReturn,input,textarea,select,[contenteditable="true"]')))return false;
+  const box=rail.getBoundingClientRect(),stage=hero.getBoundingClientRect();
+  if(!box.width||!box.height||!stage.width||!stage.height)return false;
+  // Foreground cards extend left beyond the rail by design; keep their adjacent
+  // background in the same stable wheel region, including the gaps between cards.
+  const x=e.clientX,y=e.clientY,top=Math.max(box.top,stage.top),bottom=Math.min(box.bottom,stage.bottom);
+  return y>=top&&y<bottom&&(onRail||x>=Math.max(stage.left,box.left-box.width*.20)&&x<=stage.right);
+ }
+ document.addEventListener('wheel',e=>{
+  if(!wheelInRail(e))return;
+  // Consume even during the existing movement cooldown so wheel momentum can
+  // never leak into the page scroll while hovering the carousel.
   e.preventDefault();const now=Date.now();if(now-gestureTime<360)return;gestureTime=now;
-  move(e.deltaY>=0?1:-1);
- },{passive:false});
+  move(e.deltaY>0?1:-1);
+ },{capture:true,passive:false});
  rail.addEventListener('touchstart',e=>{touchY=e.touches[0]?.clientY??null},{passive:true});
  rail.addEventListener('touchend',e=>{if(touchY===null)return;
   const dy=(e.changedTouches[0]?.clientY??touchY)-touchY;touchY=null;
