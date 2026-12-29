@@ -167,6 +167,8 @@
   }
   async function storePrivateImage(blob){
     validateImageBlob(blob);
+    blob=await window.CAST_MEDIA_PRIVACY.sanitizeBlob(blob);
+    validateImageBlob(blob);
     const path='published/'+Date.now()+'-'+crypto.randomUUID()+'.'+imageExt[blob.type];
     const {error}=await client.storage.from('cast-private-media').upload(path,blob,{contentType:blob.type,cacheControl:'0',upsert:false});
     if(error)throw Error('非公開画像の保存に失敗：'+error.message);
@@ -278,12 +280,13 @@
   async function migrateLegacyMedia(publicDoc,nextDraft){
     const keys=new Set();
     mediaVisit(publicDoc,v=>{if(v.startsWith(OLD_MEDIA)){const k=v.slice(OLD_MEDIA.length);if(!MEDIA_PATH.test(k))throw Error('未対応の旧メディアパス');keys.add(k)}return v});
-    const done=new Set();
+    const done=new Map();
     for(const k of keys){
-      const r=await mediaFetch(OLD_MEDIA+k);if(!r.ok)throw Error('旧メディアの取得失敗 HTTP '+r.status);
-      await uploadPublicMedia(k,await r.blob(),{existingOK:true});done.add(k);
+      const {data,error}=await client.storage.from('cast-public-media').download(k);if(error||!data)throw Error('旧メディアの取得失敗');
+      let blob=data,path=k;if(blob.type.startsWith('image/')){blob=await window.CAST_MEDIA_PRIVACY.sanitizeBlob(data);if(blob!==data)path='published/'+Date.now()+'-'+crypto.randomUUID()+'.'+imageExt[blob.type]}
+      const url=await uploadPublicMedia(path,blob,{existingOK:path===k});done.set(k,url);
     }
-    const replace=v=>v.startsWith(OLD_MEDIA)&&done.has(v.slice(OLD_MEDIA.length))?CDN+v.slice(OLD_MEDIA.length):v;
+    const replace=v=>v.startsWith(OLD_MEDIA)&&done.has(v.slice(OLD_MEDIA.length))?done.get(v.slice(OLD_MEDIA.length)):v;
     mediaVisit(publicDoc,replace);mediaVisit(nextDraft,replace);
   }
 
@@ -295,7 +298,8 @@
       if(converted.has(value))return converted.get(value);
       if(!isPrivateImage(value)&&!/^data:image\/(?:webp|png|jpeg|gif);base64,/i.test(value))
         throw new Error(label+' の画像形式は公開できません');
-      const blob=isPrivateImage(value)?await readPrivateImage(value):await (await fetch(value)).blob();
+      const original=isPrivateImage(value)?await readPrivateImage(value):await (await fetch(value)).blob();
+      const blob=await window.CAST_MEDIA_PRIVACY.sanitizeBlob(original);
       const ext={'image/webp':'webp','image/png':'png','image/jpeg':'jpg','image/gif':'gif'}[blob.type];
       if(!ext||blob.size<=0||blob.size>IMAGE_LIMIT)throw new Error(label+' は5MB以下のWebP/PNG/JPEG/GIFにしてください');
       const filename=`published/${Date.now()}-${crypto.randomUUID()}.${ext}`;
@@ -503,7 +507,7 @@
     if(!resourceBuckets.includes(bucket)||!path.startsWith(resourcePrefix)||path.includes('..'))throw Error('対象外のファイルです');
     if(bucket===r2ResourceBucket){if(!resourcePathOK(path))throw Error('対象外のR2ファイル');return CDN+path}
     const storage=client.storage.from(bucket);
-    if(bucket==='cast-public-media')return storage.getPublicUrl(path).data.publicUrl;
+    // Legacy media is accessible only through the authenticated signed URL.
     const {data,error}=await storage.createSignedUrl(path,3600);
     if(error||!data?.signedUrl)throw Error(error?.message||'プレビューURLを取得できません');
     return data.signedUrl;
