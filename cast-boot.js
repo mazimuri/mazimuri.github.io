@@ -13,6 +13,15 @@ function lock(){for(const node of document.body.children){if(node===el||['SCRIPT
 function unlock(){for(const node of locked)node.removeAttribute('inert');locked.length=0}
 function fail(message){if(status!=='loading')return;status='failed';clearTimeout(watchdog);el.classList.add('cb-failed');phase('SIGNAL INTERRUPTED','OFFLINE','RETRY REQUIRED',28);$('cbErrorMessage').textContent=message||'キャラクターデータを読み込めませんでした。';$('cbError').hidden=false;$('cbRetry').focus({preventScroll:true})}
 function data(){if(status==='loading')phase('LOADING CAST DATA','ONLINE','ACCESSING FILES',28)}
+// SOUND ENTRY — decorative signal array only (the loader never creates this field).
+function soundSignalMarkup(){
+ const rails=Array.from({length:70},(_,i)=>'<b style="--i:'+i+'"></b>').join('');
+ const array=right=>'<span class="array '+(right?'right':'left')+'">'+Array.from({length:25},(_,i)=>{
+  const height=12+Math.abs(Math.sin((i+2)*.27)*Math.cos(i*.09))*77;
+  return '<i class="bar" style="--i:'+(i+(right?3:0))+';--h:'+height.toFixed(1)+'%"></i>';
+ }).join('')+'</span>';
+ return '<span class="cb-signal-field" aria-hidden="true"><span class="toprail">'+rails+'</span><span class="bottomrail">'+rails+'</span>'+array(false)+array(true)+'<span class="track"></span><span class="track right"></span><span class="track secondary"></span><span class="track secondary right"></span></span>';
+}
 function ready({image=null,src='',motion=true,prepare=null,prime=()=>{},enter=()=>{}}={}){
  if(status!=='loading'||started)return;started=true;
  let artReady=false,extrasReady=!prepare,holding=false;
@@ -49,6 +58,7 @@ function ready({image=null,src='',motion=true,prepare=null,prime=()=>{},enter=()
    soundButton.setAttribute('aria-label',copy);
    soundButton.innerHTML='<span class="cb-sound-grid" aria-hidden="true"></span><span class="cb-sound-sweep" aria-hidden="true"></span><span class="cb-sound-type"><span class="cb-sound-pre">AUDIO SYSTEM / STANDBY</span><span class="cb-sound-line cb-sound-first"><em>'+(mobile?'TAP TO':'CLICK TO')+'</em></span><span class="cb-sound-line cb-sound-second"><em>PLAY MUSIC.</em></span><span class="cb-sound-copy"></span><span class="cb-sound-detail" aria-hidden="true"><span class="cb-sound-wave"><b></b><b></b><b></b><b></b><b></b><b></b></span><span>SOUND ARCHIVE</span></span></span>';
    soundButton.querySelector('.cb-sound-copy').textContent=copy;
+   soundButton.insertAdjacentHTML('afterbegin',soundSignalMarkup());
    soundAction=play=>{if(status!=='sound-entry')return;try{if(play)window.CAST_SOUND_BOOT?.play()}catch(e){console.warn('CAST sound entry:',e)}finally{beginExit()}};
    soundButton.addEventListener('click',()=>soundAction?.(true));
    el.append(soundButton);status='sound-entry';
@@ -60,6 +70,7 @@ function ready({image=null,src='',motion=true,prepare=null,prime=()=>{},enter=()
  function beginExit(){
   if(status!=='loading'&&status!=='sound-entry')return;status='exiting';
   clearTimeout(soundTimer);soundAction=null;
+  soundButton?.querySelector('.cb-signal-field')?.classList.add('resolved');
   try{if(motion)prime()}catch(e){console.warn('CAST boot prime:',e);document.body.classList.remove('cs-boot-primed')}
   let done=false;
   const reveal=()=>{if(done)return;done=true;status='finished';el.hidden=true;unlock();try{enter()}catch(e){document.body.classList.remove('cs-boot-primed','cs-boot-enter');console.warn('CAST boot entrance:',e)}};

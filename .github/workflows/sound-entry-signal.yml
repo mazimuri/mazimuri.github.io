@@ -1,0 +1,33 @@
+name: CAST SOUND ENTRY signal preview
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - cast-boot.css
+      - cast-boot.js
+      - index.html
+      - tests/sound-entry-signal.mjs
+      - .github/workflows/sound-entry-signal.yml
+  workflow_dispatch:
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git fetch origin main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/sound-entry-signal.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sound-entry-signal-preview
+          path: sound-entry-preview/*
+          if-no-files-found: ignore
