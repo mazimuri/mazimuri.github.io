@@ -103,3 +103,36 @@ body.no-motion.cs-boot-enter #hero *,body.no-motion.cs-boot-enter #v5Rail{animat
  #castBoot .cb-sound-pre{margin-bottom:7px}
  #castBoot .cb-sound-copy,#castBoot .cb-sound-detail{margin-top:8px}
 }
+
+/* SOUND ENTRY — SIGNAL ARRAY B / STUDY 03; no changes to the loader. */
+#castBoot .cb-sound-entry .cb-signal-field{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;opacity:1;isolation:isolate;--active:var(--boot-acid);mask-image:linear-gradient(90deg,#000,#000 8%,transparent 22%,transparent 78%,#000 92%,#000)}
+.cb-signal-field .right{right:3.6%;transform:scaleX(-1)}
+.cb-signal-field .toprail,.cb-signal-field .bottomrail{position:absolute;height:10px;left:8%;right:8%;top:10.5%;display:flex;gap:6px;align-items:center;mask-image:linear-gradient(90deg,#000 0%,#000 15%,transparent 30%,transparent 70%,#000 85%,#000 100%)}.cb-signal-field .bottomrail{top:auto;bottom:10.5%;transform:rotate(180deg)}.cb-signal-field .toprail b,.cb-signal-field .bottomrail b{flex:1;height:2px;background:#a6b6a637;animation:cb-signal-railcell 4s steps(1,end) infinite;animation-delay:calc(var(--i)*-.09s)}
+@keyframes cb-signal-railcell{0%,48%,100%{background:#a6b6a637}49%,55%{background:#eaff5590}56%,60%{background:#bed29659}}
+.cb-signal-field .array{position:absolute;top:20%;bottom:20%;left:4.5%;width:25%;display:flex;align-items:center;gap:clamp(3px,.65vw,12px);mask-image:linear-gradient(90deg,#000,#000 70%,transparent)}.cb-signal-field .array.right{left:auto;right:4.5%}.cb-signal-field .array:before{content:"";position:absolute;inset:8% 0;background:repeating-linear-gradient(0deg,transparent 0 42px,#a2bda11b 42px 43px)}.cb-signal-field .array .bar{flex:1;position:relative;height:var(--h);min-width:1px;border:1px solid #a5bf9f25;border-top:1px solid #b4c6a55a;border-bottom:1px solid #b4c6a55a;transform-origin:center;background:repeating-linear-gradient(0deg,#94ad9a25 0 7px,transparent 7px 10px);animation:cb-signal-height 2.6s steps(1,end) infinite;animation-delay:calc(-.12s*var(--i))}.cb-signal-field .array .bar:after{position:absolute;content:"";height:14%;top:42%;left:0;right:0;background:#eaff5599;opacity:.18;animation:cb-signal-packet 2.7s steps(6,end) infinite;animation-delay:calc(-.16s*var(--i))}.cb-signal-field .array .bar:nth-child(5n):after{opacity:.75}.cb-signal-field .array .bar:nth-child(4n){border-color:#b6c9b249}.cb-signal-field .track{position:absolute;top:48%;left:4.2%;width:26%;height:2px;background:#a6b9a52c;mask-image:linear-gradient(90deg,#000,#000 75%,transparent)}.cb-signal-field .track.right{left:auto;right:4.2%}.cb-signal-field .track:after{content:"";width:13%;height:3px;position:absolute;left:0;top:0;background:#eaff55;animation:cb-signal-travel 2.8s steps(9,end) infinite;opacity:.6}.cb-signal-field .track.secondary{top:53%;opacity:.35;animation-delay:-1.1s}
+@keyframes cb-signal-height{0%,25%,100%{scale:1 .7}26%,44%{scale:1 .88}45%,68%{scale:1 .46}69%,88%{scale:1 1}}
+@keyframes cb-signal-packet{0%{top:0;opacity:0}10%{opacity:.6}85%{opacity:.6}100%{top:86%;opacity:0}}
+@keyframes cb-signal-travel{from{left:-15%}to{left:100%}}
+#castBoot .cb-sound-entry .cb-signal-field .array{width:15%;left:3%;opacity:.68}
+#castBoot .cb-sound-entry .cb-signal-field .array.right{left:auto;right:3%}
+#castBoot .cb-sound-entry .cb-signal-field .track{width:17%;opacity:.4}
+#castBoot .cb-sound-entry .cb-sound-type{z-index:2;transition:scale .20s cubic-bezier(.2,.8,.3,1.2)}
+#castBoot .cb-sound-entry:active .cb-sound-type{scale:.98;transition:scale .10s ease-out}
+#castBoot .cb-signal-field.resolved .array .bar{animation:none;transform:none;scale:1 1}
+#castBoot .cb-signal-field.resolved .array .bar:after{animation:none;background:var(--active);opacity:.55}
+@media(max-width:650px){
+ .cb-signal-field .array{width:24%;left:4%;top:23%;bottom:23%;gap:4px}
+ .cb-signal-field .array.right{left:auto;right:4%}
+ .cb-signal-field .array .bar:nth-child(n+14){display:none}
+ .cb-signal-field .toprail,.cb-signal-field .bottomrail{left:8%;right:8%;top:12%;gap:4px}
+ .cb-signal-field .bottomrail{top:auto;bottom:12%}
+ .cb-signal-field .track{width:25%}
+ .cb-signal-field .array,.cb-signal-field .track{mask-image:linear-gradient(0deg,#000 0%,#000 26%,transparent 38%,transparent 62%,#000 74%,#000 100%)}
+ #castBoot .cb-sound-entry .cb-signal-field{mask-image:linear-gradient(0deg,#000 0%,#000 28%,transparent 39%,transparent 61%,#000 72%,#000 100%)}
+ #castBoot .cb-sound-entry .cb-signal-field .array{width:24%}
+ .cb-signal-field .track.secondary{top:30%}
+ .cb-signal-field .track{top:70%}
+ }
+@media(min-width:801px) and (min-height:431px){
+ #castBoot .cb-sound-line em{font-size:clamp(44px,min(9vw,calc(82px + 2.8125vw)),154px)}
+ }
